@@ -73,3 +73,7 @@ For each mood and output route record a 1–5 rating and timestamped observation
 - Overall sound quality. Would you choose this soundscape again?
 
 Stop immediately on discomfort. Subjective audio approval requires explicit owner sign-off across the collection. Numerical tests and average scores cannot substitute for it.
+
+## Review notes for the owner
+
+Record results against 62307dd or explicitly identify a later fix build. The 54 rows above remain pending. Preserve a copy of exported data before multi-tab or eviction scenarios. During layer comparisons include white and pink together and separately. During timer checks distinguish paused rendering from elapsed wall time. Record whether an OS interruption discards the session, and verify that returning does not unexpectedly start audio. Check whether custom names are appropriate on the lock screen. These observations supplement existing rows. Future Aurora criteria belong to [its proposal](procedural-visuals.md).
