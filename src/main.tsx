@@ -1,0 +1,686 @@
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AudioLines,
+  Headphones,
+  Compass,
+  SlidersHorizontal,
+  Library,
+  Settings,
+  Play,
+  Pause,
+  Square,
+  Timer,
+  ChevronDown,
+  Volume2,
+  VolumeX,
+  Moon,
+  Sun,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Check,
+} from "lucide-react";
+import { Landscape } from "./Landscape";
+import { Player } from "./player";
+import { moods, controls, layers } from "./score";
+import { defaults, decode, factory, type State, type Mix } from "./data";
+import "./style.css";
+const key = "openvibes",
+  player = new Player(),
+  pages = ["Listen", "Explore", "Mixer", "My Mixes", "Settings"],
+  icons = [Headphones, Compass, SlidersHorizontal, Library, Settings];
+let initial = defaults,
+  warning = "";
+try {
+  const raw = localStorage.getItem(key);
+  if (raw) initial = decode(raw);
+} catch {
+  warning =
+    "Local data unavailable or damaged. Using defaults. Export changes for safekeeping.";
+}
+const clock = (s: number) =>
+  [Math.floor(s / 60), Math.floor(s % 60)]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+function Slider({
+  name,
+  value,
+  set,
+}: {
+  name: string;
+  value: number;
+  set: (x: number) => void;
+}) {
+  return (
+    <input
+      type="range"
+      aria-label={name}
+      min="0"
+      max="100"
+      style={{ backgroundSize: value * 100 + "% 100%" }}
+      value={Math.round(value * 100)}
+      onChange={(e) => set(+e.target.value / 100)}
+    />
+  );
+}
+function App() {
+  const [s, set] = useState(initial),
+    [page, go] = useState(0),
+    [playing, play] = useState(false),
+    [elapsed, time] = useState(0),
+    [msg, say] = useState(warning),
+    [dim, darken] = useState(false),
+    [modal, show] = useState(""),
+    [edit, select] = useState(-1),
+    [online, network] = useState(navigator.onLine),
+    [install, offer] = useState<null | (() => void)>(null),
+    [notice, notify] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null),
+    main = useRef<HTMLElement>(null),
+    last = useRef(0.32);
+  const c = s.current,
+    m = moods[c.mood];
+  function patch(p: Partial<State>) {
+    const next = { ...s, ...p };
+    set(next);
+    player.state = next;
+    player.send();
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      say("Could not save on this device. Export a backup in Settings.");
+    }
+  }
+  function change(p: Partial<Mix>) {
+    patch({ current: { ...c, ...p } });
+  }
+  function navigate(i: number) {
+    go(i);
+    darken(false);
+    requestAnimationFrame(() => main.current?.focus());
+  }
+  function load(current: Mix, index = -1) {
+    select(index);
+    patch({ current });
+    navigate(0);
+  }
+  function save(saved: Mix[], i: number) {
+    patch({ saved, current: saved[i] });
+    select(i);
+    say("Saved on this device.");
+  }
+  useEffect(() => {
+    player.state = initial;
+    document.addEventListener("visibilitychange", () =>
+      document.body.classList.toggle("hidden", document.hidden),
+    );
+    player.update = (active, t, error) => {
+      play(active);
+      if (t !== undefined) time(t);
+      if (error) say(error);
+    };
+    window.addEventListener("pagehide", () => player.reset());
+    window.addEventListener("online", () => network(true));
+    window.addEventListener("offline", () => network(false));
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      offer(() => () => {
+        void (e as Event & { prompt: () => Promise<void> }).prompt();
+        offer(null);
+      });
+    });
+    if (import.meta.env.PROD) {
+      if ("serviceWorker" in navigator)
+        navigator.serviceWorker
+          .register("/sw.js")
+          .then((reg) => {
+            const status = () => {
+              if (reg.waiting)
+                notify("Update ready. Close all OpenVibes tabs to apply.");
+              if (reg.installing?.state === "redundant")
+                notify("Offline update failed. Reconnect and reload.");
+            };
+            function watch() {
+              reg.installing?.addEventListener("statechange", status);
+              status();
+            }
+            watch();
+            reg.onupdatefound = watch;
+          })
+          .catch(() => notify("Offline setup failed. Reconnect and reload."));
+      else notify("Offline installation unavailable in this browser.");
+    }
+    if ("mediaSession" in navigator)
+      for (const action of ["play", "pause", "stop"] as const)
+        try {
+          navigator.mediaSession.setActionHandler(action, () =>
+            action === "play"
+              ? void player.play()
+              : player.pause(action === "stop"),
+          );
+        } catch {
+          /* optional OS support */
+        }
+  }, []);
+  useEffect(() => {
+    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined")
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: c.name,
+        artist: "OpenVibes by Kovina",
+        artwork: [{ src: "/512.png", sizes: "512x512", type: "image/png" }],
+      });
+  }, [c.name]);
+  useEffect(() => {
+    if (modal) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [modal]);
+  const volume = (
+    <div className="volume">
+      <button
+        aria-label={s.volume ? "Mute" : "Unmute"}
+        onClick={() => {
+          if (s.volume) last.current = s.volume;
+          patch({ volume: s.volume ? 0 : last.current });
+        }}
+      >
+        {s.volume ? <Volume2 /> : <VolumeX />}
+      </button>
+      <Slider
+        name="Master volume"
+        value={s.volume}
+        set={(volume) => patch({ volume })}
+      />
+      <small>{Math.round(s.volume * 100)}%</small>
+    </div>
+  );
+  const timer = (
+    <button className="pill" onClick={() => show("Sleep timer")}>
+      <Timer />
+      {s.minutes
+        ? clock(Math.max(0, s.minutes * 60 - elapsed)) + " left"
+        : "Sleep timer"}
+    </button>
+  );
+  const toggle = (
+    <button
+      className="play"
+      aria-label={playing ? "Pause" : "Play"}
+      onClick={() => (playing ? player.pause() : void player.play())}
+    >
+      {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+    </button>
+  );
+  const stop = (
+    <button aria-label="Stop" onClick={() => player.pause(true)}>
+      <Square />
+    </button>
+  );
+  const list = (
+    <div className="collection">
+      {moods.map((item, i) => (
+        <button key={i} onClick={() => load(factory(i))}>
+          <span
+            className="orb"
+            style={{ filter: "hue-rotate(" + item.hue + "deg)" }}
+          />
+          <span>
+            {item.name}
+            <small>{item.description}</small>
+          </span>
+          {i === c.mood && <Check aria-label="Current mood" />}
+        </button>
+      ))}
+    </div>
+  );
+  const timers = (
+    <>
+      <div className="row">
+        {[0, 15, 30, 45, 60, 90, 120].map((minutes) => (
+          <button
+            key={minutes}
+            aria-pressed={s.minutes === minutes}
+            onClick={() => patch({ minutes })}
+          >
+            {minutes ? minutes + " min" : "Off"}
+          </button>
+        ))}
+      </div>
+      {(["minutes", "fade"] as const).map((k) => (
+        <label key={k}>
+          {k === "minutes" ? "Total minutes (0 for off)" : "Fade in seconds"}
+          <input
+            type="number"
+            min={k === "minutes" ? 0 : 1}
+            max={k === "minutes" ? 1440 : 3600}
+            key={s[k]}
+            defaultValue={s[k]}
+            onBlur={(e) => {
+              if (e.target.value && e.target.validity.valid)
+                patch({ [k]: +e.target.value });
+              else e.target.value = String(s[k]);
+            }}
+          />
+        </label>
+      ))}
+      <p>
+        Counts from session start, excluding pauses. Shorter sessions fade from
+        the start.
+      </p>
+    </>
+  );
+  return (
+    <div
+      className={[
+        s.theme,
+        dim ? "dim" : "",
+        s.eco || s.motion === "Static" || !playing ? "still" : "",
+      ].join(" ")}
+    >
+      <header>
+        <strong>
+          <AudioLines />
+          OpenVibes
+        </strong>
+        <nav>
+          {pages.map((p, i) => {
+            const Icon = icons[i];
+            return (
+              <button
+                key={p}
+                aria-current={page === i ? "page" : undefined}
+                onClick={() => navigate(i)}
+              >
+                <Icon />
+                {p}
+              </button>
+            );
+          })}
+        </nav>
+        <button
+          aria-label={dim ? "Restore brightness" : "Dim listening view"}
+          onClick={() => {
+            go(0);
+            darken(!dim);
+          }}
+        >
+          {dim ? <Sun /> : <Moon />}
+        </button>
+      </header>
+      {(!online || notice || msg) && (
+        <aside role="status">
+          {!online && "Offline · "}
+          {notice} {msg}
+          {msg && (
+            <button aria-label="Dismiss" onClick={() => say("")}>
+              <X />
+            </button>
+          )}
+        </aside>
+      )}
+      <main ref={main} tabIndex={-1} className={page ? "panel" : "listen"}>
+        {!page ? (
+          <>
+            <Landscape hue={m.hue} />
+            <section>
+              <button className="eyebrow" onClick={() => show("Choose a mood")}>
+                Mood <ChevronDown />
+              </button>
+              <h1>{c.name}</h1>
+              <p>{m.description}</p>
+              <div className="transport">
+                <button
+                  aria-label="Previous mood"
+                  onClick={() => load(factory((c.mood + 9) % 10))}
+                >
+                  <ChevronLeft />
+                </button>
+                {toggle}
+                <button
+                  aria-label="Next mood"
+                  onClick={() => load(factory((c.mood + 1) % 10))}
+                >
+                  <ChevronRight />
+                </button>
+              </div>
+              {volume}
+              <div className="row">
+                {timer}
+                <button className="pill" onClick={() => navigate(2)}>
+                  <SlidersHorizontal />
+                  Customize
+                </button>
+              </div>
+              <div className="row">
+                <small>
+                  {playing ? "Playing" : elapsed ? "Paused" : "Ready"} ·{" "}
+                  {clock(elapsed)}
+                </small>
+                {(playing || elapsed > 0) && stop}
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
+            <h1>{pages[page]}</h1>
+            {page === 1 && list}
+            {page === 2 && (
+              <>
+                <div className="row">
+                  <b>{c.name}</b>
+                  <button
+                    onClick={() => {
+                      select(-1);
+                      patch({ current: factory(c.mood) });
+                    }}
+                  >
+                    Reset {m.name}
+                  </button>
+                  <button className="solid" onClick={() => show("Save mix")}>
+                    Save mix
+                  </button>
+                  {edit >= 0 && (
+                    <button onClick={() => save(s.saved.with(edit, c), edit)}>
+                      Update saved mix
+                    </button>
+                  )}
+                </div>
+                <h2>Character</h2>
+                {controls.map((name, i) => (
+                  <label key={i}>
+                    {name}
+                    <Slider
+                      name={name}
+                      value={c.shape[i]}
+                      set={(v) => change({ shape: c.shape.with(i, v) })}
+                    />
+                  </label>
+                ))}
+                <h2>Layers</h2>
+                {layers.map((name, i) => (
+                  <div className="layer" key={i}>
+                    <button
+                      aria-pressed={c.enabled[i]}
+                      onClick={() =>
+                        change({
+                          enabled: c.enabled.with(i, !c.enabled[i]),
+                          levels: c.levels.with(i, c.levels[i] || 0.35),
+                        })
+                      }
+                    >
+                      {name} · {c.enabled[i] ? "On" : "Off"}
+                    </button>
+                    <Slider
+                      name={name}
+                      value={c.levels[i]}
+                      set={(v) =>
+                        change({
+                          levels: c.levels.with(i, v),
+                          enabled: c.enabled.with(i, v > 0),
+                        })
+                      }
+                    />
+                  </div>
+                ))}
+              </>
+            )}
+            {page === 3 && (
+              <>
+                {!s.saved.length && (
+                  <>
+                    <p>
+                      Save a blend of music and nature to return to it here.
+                    </p>
+                    <button className="solid" onClick={() => navigate(2)}>
+                      Create a mix
+                    </button>
+                  </>
+                )}
+                {s.saved.map((item, i) => (
+                  <article key={i}>
+                    <button onClick={() => load(item, i)}>
+                      <Headphones />
+                      {item.name}
+                    </button>
+                    <div className="row">
+                      <button
+                        onClick={() => {
+                          load(item, i);
+                          navigate(2);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => {
+                          const name = prompt("Rename mix", item.name)?.trim();
+                          if (name && name.length <= 60)
+                            patch({
+                              saved: s.saved.with(i, { ...item, name }),
+                              current: edit === i ? { ...c, name } : c,
+                            });
+                          else if (name) say("Use at most 60 characters.");
+                        }}
+                      >
+                        Rename
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (s.saved.length >= 100)
+                            return say("Limit of 100 mixes reached.");
+                          patch({
+                            saved: [
+                              ...s.saved,
+                              {
+                                ...item,
+                                name: item.name.slice(0, 54) + " copy",
+                              },
+                            ],
+                          });
+                        }}
+                      >
+                        Duplicate
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (confirm("Delete this saved mix?")) {
+                            select(-1);
+                            patch({ saved: s.saved.filter((_, j) => j !== i) });
+                          }
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+                <button onClick={() => navigate(4)}>
+                  Import or export in Settings
+                </button>
+              </>
+            )}
+            {page === 4 && (
+              <>
+                {install && (
+                  <button onClick={install}>Install OpenVibes</button>
+                )}
+                <label>
+                  Appearance
+                  <select
+                    value={s.theme}
+                    onChange={(e) => patch({ theme: e.target.value })}
+                  >
+                    {["Dark", "Light", "System"].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Motion
+                  <select
+                    value={s.motion}
+                    onChange={(e) => patch({ motion: e.target.value })}
+                  >
+                    <option>System</option>
+                    <option>Static</option>
+                  </select>
+                </label>
+                <label>
+                  Audio quality
+                  <select
+                    value={Number(s.eco)}
+                    onChange={(e) => patch({ eco: !!+e.target.value })}
+                  >
+                    <option value="0">Full</option>
+                    <option value="1">Low power</option>
+                  </select>
+                </label>
+                <h2>Playback defaults</h2>
+                <p>
+                  Your current mix, volume and timer carry over. Playback always
+                  starts manually.
+                </p>
+                {volume}
+                {timers}
+                <h2>Local data</h2>
+                <p>
+                  Preferences and mixes stay in this browser. No accounts or
+                  tracking. Clearing site data removes your mixes.
+                </p>
+                <button
+                  onClick={() => {
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(
+                      new Blob([JSON.stringify(s)], {
+                        type: "application/json",
+                      }),
+                    );
+                    a.download = "openvibes.json";
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                  }}
+                >
+                  Export backup
+                </button>
+                <label>
+                  Import backup
+                  <input
+                    type="file"
+                    accept=".json"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      try {
+                        if (file.size > 500000) throw Error();
+                        const data = decode(await file.text());
+                        if (
+                          confirm(
+                            "Stop playback and replace all preferences and mixes?",
+                          )
+                        ) {
+                          player.reset();
+                          select(-1);
+                          patch(data);
+                        }
+                      } catch {
+                        say("Invalid or unsupported OpenVibes backup.");
+                      }
+                    }}
+                  />
+                </label>
+                <button
+                  onClick={() => {
+                    if (confirm("Stop and erase all preferences and mixes?")) {
+                      player.reset();
+                      select(-1);
+                      patch(defaults);
+                      try {
+                        localStorage.removeItem(key);
+                      } catch {
+                        say("Clear site data in browser settings.");
+                      }
+                    }
+                  }}
+                >
+                  Erase local data
+                </button>
+                <h2>OpenVibes by Kovina</h2>
+                <p>
+                  v0.1.0 ·{" "}
+                  <a href="/licenses.txt">MIT and third-party licenses</a>
+                </p>
+                <p>
+                  Start with low device volume. Background playback depends on
+                  your browser and operating system.
+                </p>
+              </>
+            )}
+          </>
+        )}
+      </main>
+      {!!page && (
+        <footer>
+          {toggle}
+          {stop}
+          <button onClick={() => navigate(0)}>
+            {c.name} · {clock(elapsed)}
+          </button>
+          {volume}
+          {timer}
+        </footer>
+      )}
+      <dialog
+        ref={dialog}
+        onCancel={() => show("")}
+        aria-label={modal || "Options"}
+      >
+        <div className="row">
+          <h2>{modal}</h2>
+          <button aria-label="Close" onClick={() => show("")}>
+            <X />
+          </button>
+        </div>
+        {modal === "Choose a mood" ? (
+          <div
+            onClick={(e) => {
+              if ((e.target as Element).closest("button")) show("");
+            }}
+          >
+            {list}
+          </div>
+        ) : modal === "Save mix" ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const name = String(
+                new FormData(e.currentTarget).get("name"),
+              ).trim();
+              if (!name || s.saved.length >= 100) {
+                say("Enter a name and keep fewer than 100 saved mixes.");
+              } else save([...s.saved, { ...c, name }], s.saved.length);
+              show("");
+            }}
+          >
+            <input
+              name="name"
+              aria-label="Mix name"
+              required
+              maxLength={60}
+              defaultValue={c.name}
+            />
+            <button>Save</button>
+          </form>
+        ) : (
+          <>
+            {timers}
+            <button className="solid" onClick={() => show("")}>
+              Done
+            </button>
+          </>
+        )}
+      </dialog>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
