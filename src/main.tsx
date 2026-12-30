@@ -1,3 +1,4 @@
+import url from "./worklet.ts?worker&url";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -27,7 +28,7 @@ import { moods, controls, layers } from "./score";
 import { defaults, decode, factory, type State, type Mix } from "./data";
 import "./style.css";
 const key = "openvibes",
-  player = new Player(),
+  player = new Player(import.meta.env.DEV ? "/src/worklet.ts" : url),
   pages = ["Listen", "Explore", "Mixer", "My Mixes", "Settings"],
   icons = [Headphones, Compass, SlidersHorizontal, Library, Settings];
 let initial = defaults,
@@ -608,7 +609,9 @@ function App() {
                 <h2>OpenVibes by Kovina</h2>
                 <p>
                   v0.1.0 ·{" "}
-                  <a href="/licenses.txt">MIT and third-party licenses</a>
+                  <a href="/licenses.txt" target="_blank" rel="noopener">
+                    MIT and third-party licenses
+                  </a>
                 </p>
                 <p>
                   Start with low device volume. Background playback depends on

@@ -5,22 +5,6 @@ import {
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
-const packages = [
-  "react",
-  "react-dom",
-  "scheduler",
-  "lucide-react",
-  "@fontsource-variable/inter",
-];
-write(
-  "dist/licenses.txt",
-  read("LICENSE", "utf8") +
-    packages
-      .map(
-        (p) => "\n" + p + "\n" + read("node_modules/" + p + "/LICENSE", "utf8"),
-      )
-      .join(""),
-);
 const files = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile() && f.name !== "_headers")
   .map((f) => (f.parentPath + "/" + f.name).slice(4));

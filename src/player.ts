@@ -1,6 +1,9 @@
-import url from "./worklet.ts?worker&url";
 import { defaults } from "./data.ts";
 export class Player {
+  moduleUrl: string;
+  constructor(url: string) {
+    this.moduleUrl = url;
+  }
   state = defaults;
   context?: AudioContext;
   node?: AudioWorkletNode;
@@ -45,20 +48,20 @@ export class Player {
         if (this.context === ctx && ctx.state !== "running" && this.node)
           this.reset("Audio interrupted. Press play to start again.");
       };
-      let timeout = 0;
+      let timeout: ReturnType<typeof setTimeout>;
       const ready = Promise.race([
-        ctx.resume(),
+        Promise.all([
+          ctx.resume(),
+          this.node
+            ? Promise.resolve()
+            : ctx.audioWorklet.addModule(this.moduleUrl),
+        ]),
         new Promise<never>((_, reject) => {
-          timeout = window.setTimeout(() => reject(Error()), 8000);
+          timeout = setTimeout(() => reject(Error()), 8000);
         }),
       ]).finally(() => clearTimeout(timeout));
+      await ready;
       if (!this.node) {
-        await Promise.all([
-          ready,
-          ctx.audioWorklet.addModule(
-            import.meta.env.DEV ? "/src/worklet.ts" : url,
-          ),
-        ]);
         if (id !== this.serial) return;
         const node = (this.node = new AudioWorkletNode(ctx, "instrument", {
           numberOfInputs: 0,
@@ -77,7 +80,7 @@ export class Player {
           this.report(data.elapsed);
         };
         node.connect(ctx.destination);
-      } else await ready;
+      }
       if (id !== this.serial) return;
       if (ctx.state !== "running") throw Error();
       this.active = true;
@@ -94,7 +97,10 @@ export class Player {
     }
   }
   pause(stop = false) {
-    if (this.busy || (!this.active && stop)) return this.reset();
+    if (this.busy || (!this.active && stop)) {
+      this.reset();
+      return;
+    }
     if (!this.active) return;
     this.serial++;
     this.active = false;

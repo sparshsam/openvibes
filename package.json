@@ -9,7 +9,9 @@
     "build": "tsc && vite build && node scripts/shell.mjs",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test --test-isolation=none src/*.test.ts",
-    "check": "prettier --check . && oxlint --deny-warnings && npm test && npm run build && node scripts/verify.mjs"
+    "check": "prettier --check . && oxlint --deny-warnings && npm test && npm run build && node scripts/verify.mjs",
+    "predev": "node scripts/licenses.mjs",
+    "prebuild": "node scripts/licenses.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",

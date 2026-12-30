@@ -99,3 +99,27 @@ test("storage boundary", () => {
   ])
     assert.throws(() => decode(v));
 });
+test("silence, drone spectrum and smooth layer switching", () => {
+  const e = new Engine(48000, 44),
+    current = factory();
+  current.enabled.fill(false);
+  e.state = { ...defaults, current };
+  for (let i = 0; i < 48000; i++) {
+    e.sample();
+    assert.equal(e.left, 0);
+  }
+  current.enabled[1] = true;
+  current.levels[1] = 1;
+  let root = 0,
+    high = 0;
+  for (let i = 0; i < 96000; i++) {
+    const prev = e.left;
+    e.sample();
+    assert.ok(Math.abs(e.left - prev) < 0.01);
+    if (i >= 48000) {
+      root += e.left * sine((i * hz(moods[0].key - 12)) / 48000);
+      high += e.left * sine((i * 4200) / 48000);
+    }
+  }
+  assert.ok(Math.abs(root) > 100 * Math.abs(high));
+});
