@@ -43,4 +43,4 @@ Smooth enabled gains independently and skip near-silent layers. Normalize by at 
 
 ## Verification limits
 
-Tests compare one-hour score traces at 48 kHz with 512-frame steps and ten-hour coarse schedules. Short per-mood renders and 40-second all-layer renders at 44.1 and 48 kHz exercise different failure modes. Bounds on drive, adjacent changes, peaks, delay and filter state are regression checks. The compiled worklet harness tests simulated 128-frame blocks. None proves overnight resource stability, realism, musical quality or perceptual differences. Long device sessions remain in [QA](qa.md).
+Tests compare one-hour score traces at 48 kHz with 512-frame steps and ten-hour coarse schedules. Short per-mood renders and 40-second all-layer renders at 44.1 and 48 kHz exercise different failure modes. Bounds on drive, adjacent changes, peaks, delay and filter state are regression checks. The compiled worklet harness tests simulated 128-frame blocks. None proves overnight resource stability, realism, musical quality or perceptual differences. Long device sessions remain in [QA](QA.md).

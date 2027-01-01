@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Player } from "./player.ts";
-import { decode, defaults, factory } from "./data.ts";
+import { Player } from "../src/player.ts";
+import { decode, defaults, factory } from "../src/data.ts";
 test("reusable transport, stale events, interruptions and failure recovery", async () => {
   let contexts = 0,
     nodes = 0,

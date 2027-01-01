@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Score, moods, hz, chord, random, layers } from "./score.ts";
-import { Engine, envelope } from "./engine.ts";
-import { Nature, sine } from "./nature.ts";
-import { factory, defaults, decode } from "./data.ts";
+import { Score, moods, hz, chord, random, layers } from "../src/score.ts";
+import { Engine, envelope } from "../src/engine.ts";
+import { Nature, sine } from "../src/nature.ts";
+import { factory, defaults, decode } from "../src/data.ts";
 test("pitch, phases and clock", () => {
   assert.equal(hz(69), 440);
   assert.equal(hz(81), 880);

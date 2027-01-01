@@ -10,6 +10,6 @@ Node 24 verification includes 40 tests, strict compilation, formatting, lint, th
 
 ## Release gates
 
-All 69 [owner cases](qa.md) remain pending for this candidate. No subjective evaluation, physical device measurements or browser conformance conclusions follow from the numerical tests. Block on indistinguishable arrangements, objectionable sound, playback interruptions under normal foreground operation, inaccessible essential actions, unrecoverable data loss or unexpected autoplay.
+All 69 [owner cases](QA.md) remain pending for this candidate. No subjective evaluation, physical device measurements or browser conformance conclusions follow from the numerical tests. Block on indistinguishable arrangements, objectionable sound, playback interruptions under normal foreground operation, inaccessible essential actions, unrecoverable data loss or unexpected autoplay.
 
 Test OS locking, Bluetooth routing, thermal behavior, native fullscreen, cache eviction, keyboard and assistive technology before acceptance. Use HTTPS or localhost with modern AudioWorklet support. Timer progress follows rendered frames and pauses during suspension. Clock updates may be throttled. Snapshot comparisons reduce conflicts but simultaneous writes remain possible. Optional worlds require a prior successful fetch. The archive at cd02c1b documents the original review.

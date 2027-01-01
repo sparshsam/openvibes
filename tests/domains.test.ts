@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { random } from "./random.ts";
-import { Engine } from "./engine.ts";
+import { random } from "../src/random.ts";
+import { Engine } from "../src/engine.ts";
 test("domain separation and old one-draw correlation regression", () => {
   const a = new Engine(48000, 123),
     music = random(42, "audio.score"),

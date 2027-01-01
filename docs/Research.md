@@ -1,12 +1,12 @@
 # Evidence, research leads and licensing
 
-Historical research at cd02c1b. The correlated v1 stream initialization was replaced in algorithm 2. See audio.md for current evidence.
+Historical research at cd02c1b. The correlated v1 stream initialization was replaced in algorithm 2. See Audio.md for current evidence.
 
 ## Evidence boundaries
 
 The owner supplied the audiovisual direction and named inspiration. No separate study corpus or source measurements accompanied this review. Treat claims about other products, generation methods and performance as unverified. No proprietary binaries, assets, interface reproductions, REA installation or generation services were used.
 
-Independent findings are limited to the [repository review](architecture.md), [numerical probes](audio.md), archive comparisons and the standards records below. Rendering proposals and quality thresholds are hypotheses. The following public references are leads for future design validation, not device compatibility evidence.
+Independent findings are limited to the [repository review](Architecture.md), [numerical probes](Audio.md), archive comparisons and the standards records below. Rendering proposals and quality thresholds are hypotheses. The following public references are leads for future design validation, not device compatibility evidence.
 
 - [Web Audio specification](https://www.w3.org/TR/webaudio/) and [AudioWorkletProcessor](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletProcessor/process) for block lifetime and scheduling.
 - [Animation callbacks](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) and [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) for hidden rendering behavior.

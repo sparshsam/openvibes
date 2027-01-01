@@ -6,7 +6,7 @@ OpenVibes is a local instrument for inhabiting an evolving place. A listener sho
 
 The 0.2.0 candidate introduces independently selectable mood, intention, world, pace and atmosphere. A mood specifies an arrangement, an intention biases activity and a world provides a mathematical place. A person can choose Aurora while reading, keep its palette and move to a different musical language, or turn off visuals entirely. Preserve the original ten entry points and the user's explicit volume, timer and layer decisions.
 
-See [current architecture](architecture.md), [environment contracts](environment-architecture.md), [worlds](procedural-visuals.md) and the [provisional roadmap](roadmap.md). More world-specific orchestration remains a future direction.
+See [current architecture](Architecture.md), [environment contracts](environment-Architecture.md), [worlds](Procedural-Visuals.md) and the [provisional roadmap](Roadmap.md). More world-specific orchestration remains a future direction.
 
 ## Product constraints
 

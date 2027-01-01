@@ -1,19 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "./engine.ts";
-import { moods, Score } from "./score.ts";
-import { defaults, factory, decode, mix } from "./data.ts";
+import { Engine } from "../src/engine.ts";
+import { moods, Score } from "../src/score.ts";
+import { defaults, factory, decode, mix } from "../src/data.ts";
 import {
   intentions,
   tempos,
   worlds,
   resolve,
   daylight,
-} from "./environment.ts";
-import { strike } from "./instruments.ts";
-import { terrain } from "./scenes.ts";
-import { discover, SnapshotStore } from "./session.ts";
-import { Player } from "./player.ts";
+} from "../src/environment.ts";
+import { strike } from "../src/instruments.ts";
+import { terrain } from "../src/scenes.ts";
+import { discover, SnapshotStore } from "../src/session.ts";
+import { Player } from "../src/player.ts";
 test("production tick intervals, bounded event state and distinct hour-long traces", () => {
   const traces = new Set(),
     plans = new Set();
