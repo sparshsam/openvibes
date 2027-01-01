@@ -172,7 +172,8 @@ function App() {
           .then((reg) => {
             regWait.current = reg;
             const status = () => {
-              if (reg.waiting) notify("Update available");
+              if (reg.waiting && navigator.serviceWorker.controller)
+                notify("Update available");
               if (reg.installing?.state === "redundant")
                 notify("Offline update failed. Reconnect and reload.");
             };
