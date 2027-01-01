@@ -4,9 +4,22 @@ All notable changes to OpenVibes are recorded here. The format follows the Kovin
 
 ## [Unreleased]
 
+### Added
+
+- Playback adapter (`src/playback.ts`): platform capability detection, single-connection output routing, Media Session metadata (mood title, artist OpenVibes, album world, local artwork), handlers for play/pause/stop/previous/next mood (no seek), authoritative playback-state sync, Safari Audio Session playback category with pageshow re-assertion, and platform-specific interruption messages.
+- Sleep-timer wall-clock reconciliation: expiry while suspended/locked ends the session with a notice and never silently resumes an expired session.
+- Discreet iOS guidance in Settings, `docs/Native-iOS.md` native contingency proposal and `docs/QA-iOS-Playback.md` owner checklist.
+- 8 new automated tests covering adapter behaviour, output routing, interruption messages and timer reconciliation (48 total).
+
 ### Changed
 
 - Repository governance, Kovina Standards v1.2.0 compliance, GitHub publication and Vercel Git integration (development candidate; no release authorized).
+- Media Session metadata now uses artist “OpenVibes”, album = current world, and 192/512 local artwork; system Next/Previous map to adjacent moods; unsupported actions degrade silently.
+
+### Fixed
+
+- A spurious “Update available” notice during the first service-worker install.
+- Sleep timer no longer leaves an expired session eligible to resume after long suspension or screen lock (reconciled on visibility return, pageshow and Play).
 
 ## [0.2.0] — 2027-01-01
 

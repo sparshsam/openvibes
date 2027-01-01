@@ -12,6 +12,10 @@ The repository is published at https://github.com/sparshsam/openvibes (public) w
 
 Node 24 verification includes 40 tests, strict compilation, formatting, lint, the compiled worklet and simulated worker cache lifecycle. Core gzip size is 152,179 bytes excluding sw.js against 180,000. The optional pack is 1,979 bytes against 30,000. Two Lucide client directive warnings remain in this client-only build. npm audit reported zero known vulnerabilities during development. No new runtime dependencies. MIT retained. See SECURITY.md for plaintext data and trust boundaries.
 
+## P1 iOS playback status (2027-01-01)
+
+The owner evaluated the deployed candidate on iPhone and reported that audio stops when the browser is backgrounded/locked and OpenVibes does not appear in system media controls. This is a WebKit platform limitation for live Web Audio. Implemented here: playback adapter (`src/playback.ts`), improved Media Session metadata/handlers/state, Safari Audio Session `playback` category with pageshow re-assertion, platform interruption messaging, wall-clock sleep-timer reconciliation, iOS Settings guidance, and 8 new automated tests (48 total). Not resolved on iOS: background playback and system media registration; see docs/Native-iOS.md (native contingency, not authorized) and docs/QA-iOS-Playback.md (owner physical checklist). The issue is not declared resolved until the owner confirms required iPhone behaviour.
+
 ## Release gates
 
 All 69 [owner cases](QA.md) remain pending for this candidate. No subjective evaluation, physical device measurements or browser conformance conclusions follow from the numerical tests. Block on indistinguishable arrangements, objectionable sound, playback interruptions under normal foreground operation, inaccessible essential actions, unrecoverable data loss or unexpected autoplay.

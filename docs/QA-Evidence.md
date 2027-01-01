@@ -48,6 +48,14 @@ Rendered all 24 factory moods for 8 s at 24 kHz after a 3 s warm-up using `Engin
 - Almost no silence: max quiet-frame share 0.3% (brief sub-10 ms gaps in Cozy, Reading, Solitary); no NaNs/Inf.
 - Existing tests additionally cover stereo bounds, tempo ramps, transition smoothing, delay stability, and layer spectral tilt.
 
+## Playback lifecycle update (2027-01-01)
+
+Owner feedback from a physical iPhone identified a P1 issue: audio stops when Safari is backgrounded or locked and OpenVibes does not appear in system media controls. Investigation confirmed this is a WebKit platform limitation (AudioContext suspension in background; Media Session promotion on iOS tied to HTMLMediaElement media playback; MediaStream bridge unreliable), not a defect in the procedural engine. Per owner instruction, **no browser automation, screenshots or manual browser interaction were used in this update**; all new verification is non-browser test automation.
+
+- Added `src/playback.ts` adapter and `tests/playback.test.ts` (8 new tests): capability detection (iOS/iPhone, iPadOS desktop-UA touch, standalone, Media Session, Audio Session, unknown in non-browser), metadata/handler registration (exactly play, pause, stop, previoustrack, nexttrack; never seek actions), playback-state sync (`playing`/`paused`/`none`), Audio Session `playback`/`auto` and pageshow re-assert cycle, unsupported-action handling, release cleanup, single-connection output routing with duplicate prevention, player integration, iOS interruption message, and wall-clock sleep-timer reconciliation across pauses/suspension (including refusal to resume an expired session).
+- `npm run check` passes with **48/48 tests**, strict TypeScript, Prettier, Oxlint, production build, worklet lifecycle and service-worker simulation. Core shell 160,587 bytes (ceiling 180,000); optional world pack 1,977 bytes (ceiling 30,000). `npm audit` 0 vulnerabilities.
+- Physical iPhone behaviour, system media controls, AirPods/Bluetooth, calls/focus changes, installed PWA and battery remain **unverified** and are listed in [QA-iOS-Playback.md](QA-iOS-Playback.md) for owner acceptance.
+
 ## Not verified here (remains with owner / future work)
 
 - Subjective musical distinctness and preference across all 24 moods; long listening sessions (8 h), fatigue and loop detection.

@@ -29,6 +29,7 @@ More screenshots live in [`assets/screenshots/`](assets/screenshots/).
 - **Private by construction.** Everything runs locally in your browser. No accounts, analytics, advertising or remote synthesis. Saved mixes stay on your device.
 - **Works offline.** Install as a PWA; the app shell and optional worlds are cached for offline listening.
 - **Accessible controls.** Keyboard operable, visible focus, skip link, reduced-motion support, static and audio-only presentation modes.
+- **System media controls where supported.** Media Session metadata and play/pause/stop/previous/next mood commands on browsers that promote them (desktop, Android). On iOS, WebKit suspends Web Audio in the background and live background playback needs the native path described in [docs/Native-iOS.md](docs/Native-iOS.md).
 
 ## Features
 

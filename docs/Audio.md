@@ -41,6 +41,12 @@ Gentle rain excites pitched drops, heavy rain combines transients and turbulent 
 
 Smooth enabled gains independently and skip near-silent layers. Normalize by at least the Euclidean gain norm when above unity. Apply warmth filtering, DC subtraction, a 337 ms delay with 0.35 feedback, asymmetric stereo returns, bounded movement, transport, master and timer envelopes. The final tanh has a 0.76 digital ceiling. Nonfinite stereo output is silenced. Hardware loudness remains outside this limit. Start with low device volume.
 
+## Playback lifecycle and platform output
+
+The AudioWorklet renders continuously while its `AudioContext` runs and does not depend on visual frames. On desktop and Android browsers Web Audio and the worklet keep running when the tab is hidden (subject to browser policy), and Media Session metadata/commands are registered for system controls. On iOS/iPadOS, WebKit suspends `AudioContext` on background or screen lock, so local procedural synthesis stops there; this is a documented platform limitation, not a scheduler defect. The web build keeps the engine pure, uses the Audio Session API playback category where supported, surfaces accurate paused state and discrete guidance, and leaves reliable iOS background playback to the native contingency in docs/Native-iOS.md. The MediaStream-to-`<audio>` bridge was evaluated and rejected as unreliable on iOS.
+
+The sleep timer is enforced twice: the worklet fades and ends playback in rendered time, and `Player` reconciles wall-clock active time (excluding explicit pauses) on visibility return, `pageshow` and Play, ending an expired session instead of resuming it.
+
 ## Verification limits
 
 Tests compare one-hour score traces at 48 kHz with 512-frame steps and ten-hour coarse schedules. Short per-mood renders and 40-second all-layer renders at 44.1 and 48 kHz exercise different failure modes. Bounds on drive, adjacent changes, peaks, delay and filter state are regression checks. The compiled worklet harness tests simulated 128-frame blocks. None proves overnight resource stability, realism, musical quality or perceptual differences. Long device sessions remain in [QA](QA.md).

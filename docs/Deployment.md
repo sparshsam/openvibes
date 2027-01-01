@@ -35,6 +35,10 @@ The first direct upload was automatically classified as production even though n
 
 **On release authorization:** in the release pull request, set `git.deploymentEnabled.main` to `true` (or remove the `git` block), merge to `main`, verify the production deployment build, then promote/validate. Do not remove the guard before authorization.
 
+## Accessing previews on an iPhone
+
+Branch and pull-request previews are protected by Vercel Authentication. On an iPhone, open the preview URL from PR #1 (or the latest `feature/v0.2.0-generative-environments` deployment) in Safari and sign in with the owner’s Vercel account when redirected; the preview then loads normally. Production (`openvibes-cyan.vercel.app`) remains the inherited direct upload and does **not** include new branch changes. Never remove the `main` deployment guard or promote the preview to test it.
+
 ## Workflow
 
 1. Branch from `main` using `{type}/{description}` (`feat/`, `fix/`, `docs/`, `chore/`).
