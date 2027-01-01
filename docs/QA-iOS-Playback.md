@@ -1,23 +1,21 @@
-# Owner iPhone playback acceptance checklist — P1
+# Owner iPhone playback acceptance record
 
-All items below are **pending owner verification on the final candidate** (rows remain unchecked for final acceptance). Automated tests cover the adapter, Media Session registration/re-registration, state sync, output routing, interruption messages and timer reconciliation, but cannot prove iOS system behaviour. Record iOS version, browser (Safari/Chrome/etc.), Safari tab vs installed home-screen app, connection (speaker/AirPods/Bluetooth), and result for each row.
+## Final release acceptance (2027-01-01)
 
-## Owner-confirmed observations (2027-01-01 feedback on the v0.2.0 preview)
+The owner completed final acceptance testing and approved OpenVibes v0.2.0 for official release. Approved areas include the overall application experience, procedural audio, moods, visual environments, mixer, background playback and general functionality.
 
-- Audio quality, moods, visuals and overall experience: **excellent**.
-- **Background audio playback works perfectly on iPhone.**
-- **System media play/pause works.**
-- **Previous/next mood controls through system media controls did not work** in that run. Fix in this candidate: clear `seekbackward`/`seekforward`/`seekto` transport slots and re-register Media Session metadata/handlers/state when playback starts or restarts (plus settle retry), on mood/world change, on visibility return and `pageshow`. Owner re-test requested (IOS-11).
-- Effectiveness of some mixer controls was uncertain. This candidate adds a numerical control/layer audit (see docs/QA-Evidence.md) and visible Mixer hints; subjective listening remains owner-verified.
+**Accepted non-blocking limitations for v0.2.0** (documented for future investigation; no further implementation during this release):
 
-Use the latest Vercel preview URL from PR #1 (SSO-protected: sign in to Vercel as the owner when prompted) in Safari. For the installed configuration use Settings → Install App, then repeat the same rows in the installed app.
+1. Previous/next mood controls through iOS system media controls do not work reliably.
+2. Tapping the active media player on the iOS lock screen does not reopen OpenVibes.
 
-## Expected behaviour (read first)
+Earlier owner-confirmed observations on the v0.2.0 preview: audio quality, moods, visuals and overall experience excellent; background audio playback works perfectly on iPhone; system media play/pause works. The seek-slot clearing and Media Session re-registration changes were retained; owner acceptance treats iOS previous/next as a known limitation rather than a release blocker. Native iOS development is deferred (docs/Native-iOS.md).
 
-- Owner-confirmed on iPhone: background audio playback works, and system media play/pause works. The Audio Session `playback` category is declared while playing; keep verifying after any playback changes.
-- System previous/next mood controls depend on iOS exposing track-skip buttons; this candidate frees the transport slots and refreshes registrations. Verify and record whether lock-screen/Control Centre buttons change mood.
-- With Safari 16.4+ the playback audio category should also ignore the Ring/Silent switch in foreground — verify.
-- Record Safari tab and installed home-screen app behaviour separately; do not assume they are identical.
+The detailed matrix below remains a regression checklist for future revisions and was **not** individually signed off row by row; do not mark individual rows as passed without actual physical-device testing. No browser automation, screenshots, computer-use or subjective listening tests were performed by Claude.
+
+## Regression checklist
+
+Use the production release at https://vibes.kovina.org/ in Safari on iPhone (and the installed home-screen app separately). Record iOS version, browser, connection (speaker/AirPods/Bluetooth) and result for each row when performing future regression testing.
 
 ## A. Safari tab
 
@@ -58,5 +56,5 @@ Repeat IOS-01–IOS-21 after Settings → Install App (or Share → Add to Home 
 
 ## Decision gate
 
-- Background playback and system play/pause are owner-confirmed working on iPhone; P1 is resolved for those. Remaining acceptance for this candidate: owner confirms previous/next system controls (IOS-11), mixer listening impressions, and any installed-PWA differences.
-- If a future requirement needs behaviour beyond the confirmed web capabilities, the native contingency in docs/Native-iOS.md remains available but is not required for v0.2.0.
+- v0.2.0 accepted and released with iOS previous/next system controls and lock-screen media-player reopen documented as known limitations.
+- Any future work on those two items, or on native iOS integration (docs/Native-iOS.md), requires a new owner-scoped task after the v0.2.0 feature freeze is lifted for that work.

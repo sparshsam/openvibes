@@ -1,27 +1,49 @@
-# 0.2.0 development review
+# Release record
 
-Owner acceptance pending. No official release or tag. Preserve the 0.1.0 recovery branch at 62307dd and reviewed main at cd02c1b. The initial owner evaluation of 0.1.0 favored the experience and identified mood similarity as the primary issue. It does not certify this revision.
+## v0.2.0 — Official release (2027-01-01)
 
-The candidate has 24 arrangements, including all ten original identities, nine intentions, six pace modes, eight worlds and v2 backups. The smaller library prioritizes deliberate instrumentation and phrasing. A single optional module supplies seven scenes. Future additions depend on listening and device evidence.
+**Status: Released and accepted.** OpenVibes v0.2.0 is the first official release, published at **[https://vibes.kovina.org/](https://vibes.kovina.org/)**, tagged **`v0.2.0`** on `main` (the merge commit of pull request #1 and the commit deployed to production), with GitHub release notes and verified release assets. Feature development is **frozen**; the project has moved from active development into maintenance.
 
-## Infrastructure and compliance (2027-01-01)
+### Owner acceptance (2027-01-01)
 
-The repository is published at https://github.com/sparshsam/openvibes (public) with CI, templates, branch protection on `main` (`verify` required) and a Vercel Git link to the existing `openvibes` project. Kovina Standards v1.2.0 compliance, documented deviations and rollback/domain procedures are in CLAUDE.md, docs/DATA.md and docs/Deployment.md. Independent browser QA is in docs/QA-Evidence.md; it does not replace the owner cases below.
+The product owner completed final acceptance testing and approved v0.2.0 for official release:
 
-## Automated evidence
+- Overall application experience, procedural audio, moods, visual environments, mixer, background playback and general functionality are **approved**.
+- **Two non-blocking iOS limitations accepted for v0.2.0** (deferred for future investigation, no further implementation during this release):
+  1. Previous/next mood controls through system media controls on iOS do not work reliably.
+  2. Tapping the active media player on the iOS lock screen does not reopen OpenVibes.
+- Earlier owner confirmation recorded: audio quality, moods, visuals and overall experience excellent; background audio playback works perfectly on iPhone; system media play/pause works.
 
-Node 24 verification includes 40 tests, strict compilation, formatting, lint, the compiled worklet and simulated worker cache lifecycle. Core gzip size is 152,179 bytes excluding sw.js against 180,000. The optional pack is 1,979 bytes against 30,000. Two Lucide client directive warnings remain in this client-only build. npm audit reported zero known vulnerabilities during development. No new runtime dependencies. MIT retained. See SECURITY.md for plaintext data and trust boundaries.
+Individual rows in [QA.md](QA.md) and [QA-iOS-Playback.md](QA-iOS-Playback.md) were not separately signed off and remain verification references; owner final acceptance and the two documented limitations govern the release.
 
-## P1 iOS playback status (2027-01-01)
+### Contents
 
-The owner evaluated the deployed candidate on iPhone and reported that audio stops when the browser is backgrounded/locked and OpenVibes does not appear in system media controls. This is a WebKit platform limitation for live Web Audio. Implemented here: playback adapter (`src/playback.ts`), improved Media Session metadata/handlers/state, Safari Audio Session `playback` category with pageshow re-assertion, platform interruption messaging, wall-clock sleep-timer reconciliation, iOS Settings guidance, and 8 new automated tests (48 total). Not resolved on iOS: background playback and system media registration; see docs/Native-iOS.md (native contingency, not authorized) and docs/QA-iOS-Playback.md (owner physical checklist). The issue is not declared resolved until the owner confirms required iPhone behaviour.
+24 arrangements, nine intentions, six tempo modes, eight worlds, 14 layers, seeded discovery, immersive/audio-only modes, mix library with v2 backups and v1 migration, playback adapter with Media Session/Audio Session integration, offline PWA with apply-update/cache controls, privacy/terms/404 pages, accessibility fixes and Kovina Standards v1.2.0 repository governance. See [CHANGELOG.md](../CHANGELOG.md).
 
-## Owner iPhone acceptance and final polish (2027-01-01)
+### Automated verification at release
 
-The owner tested the v0.2.0 preview on a physical iPhone: audio quality, moods, visuals and overall experience were rated excellent; **background audio playback works perfectly on iPhone**; **system media play/pause works**. Previous/next mood via system media controls did not work in that run — fixed by nulling native seek slots and re-registering Media Session metadata/handlers after playback starts/restarts (pending owner re-test). Mixer-control effectiveness was uncertain — all 14 layers, six character controls, presence, energy, tempo, world, intention and day influence were numerically audited (53 automated tests now include control-effect and layer assertions) and Mixer hints clarify each control and when a control has no active target. Domain `vibes.kovina.org` is attached and live on the unchanged production deployment. The P1 is considered resolved for background audio and system play/pause; final acceptance still awaits owner verification of the updated preview (previous/next system controls, iPhone/PWA polish) before merge or release.
+- `npm run check`: Prettier, Oxlint (warnings denied), **53/53 tests**, strict TypeScript, Vite production build, AudioWorklet lifecycle, service-worker install/activate/skip-waiting/offline legal aliases.
+- Bundle: core shell **160,985** / 180,000 gzip bytes (excluding `sw.js` and crawler-only `social-preview.png`); optional world pack **1,976** / 30,000.
+- `npm audit`: **0 known vulnerabilities**. No runtime backend, secrets or environment variables.
+- No browser automation, screenshots, computer-use or subjective listening testing was performed by Claude during release preparation.
 
-## Release gates
+### Production and domain (verified after deployment)
 
-All 69 [owner cases](QA.md) remain pending for this candidate. No subjective evaluation, physical device measurements or browser conformance conclusions follow from the numerical tests. Block on indistinguishable arrangements, objectionable sound, playback interruptions under normal foreground operation, inaccessible essential actions, unrecoverable data loss or unexpected autoplay.
+- Vercel project `openvibes` (`prj_vQANa8zYouqKVuPX0ySc51p1v6ZM`), team `team_yo1pKJ2giOUXt73HlPnKbkjb`, Node 24.x, framework Vite, build `npm run build`, output `dist`.
+- Production deployment built from the tagged release commit on `main`; deployment ID and asset hashes are recorded in the GitHub release notes and recovery handover manifest. The previous production deployment `dpl_BdpGPYfJ9cnZQhxTmqkDJwcT8XtE` remains available for instant rollback.
+- `https://vibes.kovina.org/` — verified DNS CNAME, valid Let's Encrypt HTTPS, HTTP→HTTPS redirect, 200, CSP/security headers, manifest, worklet, service worker with new cache version and immutable hashed assets.
+- Service-worker update lifecycle: `sw.js` and root are served `no-cache`; the cache version includes the app version and content hash; existing clients detect the new worker, show “Update available”, apply on user action and clean old caches on activation.
 
-Test OS locking, Bluetooth routing, thermal behavior, native fullscreen, cache eviction, keyboard and assistive technology before acceptance. Use HTTPS or localhost with modern AudioWorklet support. Timer progress follows rendered frames and pauses during suspension. Clock updates may be throttled. Snapshot comparisons reduce conflicts but simultaneous writes remain possible. Optional worlds require a prior successful fetch. The archive at cd02c1b documents the original review.
+### Known limitations
+
+- iOS system previous/next mood controls are unreliable (accepted for v0.2.0).
+- Tapping the active media player on the iOS lock screen does not reopen OpenVibes (accepted for v0.2.0).
+- Firefox lacks Media Session API support (no system media controls there).
+- Installed-PWA background behavior shares the host browser engine and was not separately certified on every platform.
+- English-only interface; no localization yet.
+- No cloud sync/accounts; deterministic sound varies with clock, edits and device.
+- Platform notes and the deferred native iOS contingency are in [Native-iOS.md](Native-iOS.md).
+
+### Release gates for future releases
+
+All tests, lint, format, type checks and audit must pass; bundle budgets must hold; CHANGELOG updated; README/assets current; links tested; breaking changes documented with migration paths; Git tag and GitHub release created from the production commit; production served and verified at `vibes.kovina.org`.

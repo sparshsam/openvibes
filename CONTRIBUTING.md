@@ -37,7 +37,7 @@ Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `style`.
 
 ## Owner approval
 
-- Merging into `main` requires owner approval; `main` is guarded against automatic production deployment until a release is authorized.
+- Merging into `main` follows branch protection (required `Verify` check) and owner approval. v0.2.0 feature development is frozen; keep changes focused on fixes, maintenance and documentation.
 - No publication, tag, release, domain change or production promotion without explicit owner authorization.
 - Do not commit secrets, personal mixes, build output or recovery archives.
 

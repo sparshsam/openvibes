@@ -1,6 +1,6 @@
 # Independent QA evidence — 2027-01-01
 
-Performed by Claude Code after recovering the Codex handover. This is **automated/browser verification**, separate from the owner's subjective listening, physical-device and release acceptance recorded in [QA.md](QA.md). All 69 owner cases in QA.md remain pending owner verification unless noted below.
+Performed by Claude Code after recovering the Codex handover. This is **automated/browser verification**, separate from the owner's subjective listening, physical-device and release acceptance recorded in [QA.md](QA.md). Individual owner checklist rows were not individually signed off; owner final acceptance for v0.2.0 is recorded at the end of this document. Historical "pending" notes describe the state at the time of each update.
 
 ## Environment and build
 
@@ -67,7 +67,7 @@ Fixes in this milestone (no browser automation, screenshots or physical-device t
 - **PWA polish:** offline aliases for `/privacy` and `/terms` in the service worker (served from cached HTML), Apple standalone meta tags, updated accurate iOS guidance in Settings.
 - **Domain:** `vibes.kovina.org` attached and verified; DNS CNAME accepted; Let's Encrypt certificate provisioned; HTTPS 200; HTTP→HTTPS 308; serves unchanged production deployment (`index-BHkODQGP.js`).
 
-Automated verification: `npm run check` passes with **53/53 tests**, strict TypeScript, Prettier, Oxlint, production build, worklet lifecycle, service-worker simulation including offline legal aliases; shell **160,985** / 180,000 gzip bytes; optional pack **1,976** / 30,000; `npm audit` 0 vulnerabilities. GitHub CI and Vercel preview status recorded in PR #1. iPhone previous/next system controls, installed-PWA behaviour and subjective mixer listening remain **pending owner verification**.
+Automated verification: `npm run check` passes with **53/53 tests**, strict TypeScript, Prettier, Oxlint, production build, worklet lifecycle, service-worker simulation including offline legal aliases; shell **160,985** / 180,000 gzip bytes; optional pack **1,976** / 30,000; `npm audit` 0 vulnerabilities. GitHub CI and Vercel preview status recorded in PR #1. (Later owner final acceptance superseded this note — see Final release acceptance below.)
 
 ## Not verified here (remains with owner / future work)
 
@@ -76,3 +76,7 @@ Automated verification: `npm run check` passes with **53/53 tests**, strict Type
 - Firefox and WebKit browser engines (automation ran Chromium only).
 - True airplane-mode reload on a mobile device and a two-version update cycle in the browser (covered by service-worker simulation and cache/key inspection; the "Apply update and reload" control is present in code/UI).
 - Physical install prompt flow across browsers; GitHub/Vercel production promotion; DNS activation for `vibes.kovina.org`.
+
+## Final release acceptance (2027-01-01)
+
+The owner completed final acceptance testing and approved OpenVibes v0.2.0 for official release: overall experience, procedural audio, moods, visual environments, mixer, background playback and general functionality approved. Two non-blocking iOS limitations accepted for v0.2.0 and deferred: (1) previous/next mood controls through iOS system media controls are unreliable; (2) tapping the active media player on the iOS lock screen does not reopen OpenVibes. Earlier "pending owner verification" notes in this document are historical; individual checklist rows were not individually signed off and are not marked passed. Final release verification results are recorded in docs/Release.md and the final closure report.

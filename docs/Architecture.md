@@ -1,6 +1,6 @@
-# Architecture of the 0.2.0 candidate
+# Architecture (v0.2.0)
 
-Read the [vision](Vision.md), [environment contract](environment-Architecture.md), [audio design](Audio.md) and [rendering design](Procedural-Visuals.md). The historical architecture review is preserved at cd02c1b. The unchanged original candidate is at 62307dd.
+Read the [vision](Vision.md), [environment contract](Environment-Architecture.md), [audio design](Audio.md) and [rendering design](Procedural-Visuals.md). The historical architecture review is preserved at cd02c1b. The unchanged original candidate is at 62307dd.
 
 | Boundary    | Source and responsibilities                                                                                                                                                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
