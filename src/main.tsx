@@ -83,6 +83,8 @@ function App() {
     [notice, notify] = useState("");
   const [query, search] = useState(""),
     [immersive, immerse] = useState(false);
+  const caps = player.adapter.caps;
+  const transport = useRef({ previous: () => {}, next: () => {} });
   const screen = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null),
     main = useRef<HTMLElement>(null),
@@ -133,6 +135,10 @@ function App() {
     if (patch({ saved, current: saved[i] })) say("Saved on this device.");
     select(i);
   }
+  transport.current = {
+    previous: () => load(factory((c.mood + moods.length - 1) % moods.length)),
+    next: () => load(factory((c.mood + 1) % moods.length)),
+  };
   useEffect(() => {
     player.state = initial;
     window.addEventListener("storage", (e) => {
@@ -147,13 +153,22 @@ function App() {
       if (!document.fullscreenElement && screen.current?.open)
         screen.current.close();
     });
-    document.addEventListener("visibilitychange", () =>
-      document.body.classList.toggle("hidden", document.hidden),
-    );
-    player.update = (active, t, error) => {
+    document.addEventListener("visibilitychange", () => {
+      document.body.classList.toggle("hidden", document.hidden);
+      if (!document.hidden) {
+        player.reconcileTimer();
+        player.adapter.recoverAudioSession(player.active);
+      }
+    });
+    window.addEventListener("pageshow", () => {
+      player.reconcileTimer();
+      player.adapter.recoverAudioSession(player.active);
+    });
+    player.update = (active, t, error, notice) => {
       play(active);
       if (t !== undefined) time(t);
       if (error) fail(error);
+      if (notice) say(notice);
     };
     window.addEventListener("pagehide", () => player.reset());
     window.addEventListener("online", () => network(true));
@@ -187,26 +202,26 @@ function App() {
           .catch(() => notify("Offline setup failed. Reconnect and reload."));
       else notify("Offline installation unavailable in this browser.");
     }
-    if ("mediaSession" in navigator)
-      for (const action of ["play", "pause", "stop"] as const)
-        try {
-          navigator.mediaSession.setActionHandler(action, () =>
-            action === "play"
-              ? void player.play()
-              : player.pause(action === "stop"),
-          );
-        } catch {
-          /* optional OS support */
-        }
+    player.adapter.attachHandlers({
+      play: () => void player.play(),
+      pause: () => player.pause(),
+      stop: () => player.pause(true),
+      previous: () => transport.current.previous(),
+      next: () => transport.current.next(),
+    });
+    return () => player.adapter.release();
   }, []);
   useEffect(() => {
-    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined")
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: c.name,
-        artist: "OpenVibes by Kovina",
-        artwork: [{ src: "/512.png", sizes: "512x512", type: "image/png" }],
-      });
-  }, [c.name]);
+    player.adapter.setMetadata({
+      title: c.name,
+      artist: "OpenVibes",
+      album: c.world,
+      artwork: [
+        { src: "/192.png", sizes: "192x192", type: "image/png" },
+        { src: "/512.png", sizes: "512x512", type: "image/png" },
+      ],
+    });
+  }, [c.name, c.world]);
   useEffect(() => {
     if (modal) dialog.current?.showModal();
     else dialog.current?.close();
@@ -730,6 +745,21 @@ function App() {
                 >
                   Clear offline cache
                 </button>
+                {caps.ios && (
+                  <>
+                    <h2>iPhone and iPad playback</h2>
+                    <p>
+                      iOS pauses browser-generated audio when Safari is moved to
+                      the background or the screen locks. Keep this tab in the
+                      foreground with the screen on for continuous listening.
+                      System playback controls appear while audio is playing.
+                      Use Install App above to add OpenVibes to the home screen,
+                      though WebKit has known background-audio limitations in
+                      both Safari and installed web apps. A native app is the
+                      planned path for reliable background playback.
+                    </p>
+                  </>
+                )}
                 <h2>OpenVibes by Kovina</h2>
                 <p>
                   v0.2.0 ·{" "}
