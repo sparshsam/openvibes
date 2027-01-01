@@ -80,7 +80,7 @@ test("custom backups preserve edits and reject unsafe parameters", () => {
   for (const corrupt of [
     { shape: Array(6).fill(1.1) },
     { name: " " },
-    { version: 2 },
+    { version: 3 },
     { enabled: Array(14).fill("yes") },
     { mood: 10 },
   ]) {

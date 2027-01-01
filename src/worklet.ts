@@ -36,7 +36,7 @@ class Instrument extends AudioWorkletProcessor {
         return;
       }
       if (action === "play") {
-        this.engine ??= new Engine(sampleRate, Math.random() * 4294967296);
+        this.engine ??= new Engine(sampleRate, 0);
         this.engine.playing = true;
       }
       if (this.engine) {
