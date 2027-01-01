@@ -73,7 +73,8 @@ function App() {
     [page, go] = useState(0),
     [playing, play] = useState(false),
     [elapsed, time] = useState(0),
-    [msg, say] = useState(warning),
+    [msg, say] = useState(""),
+    [err, fail] = useState(warning),
     [dim, darken] = useState(false),
     [modal, show] = useState(""),
     [edit, select] = useState(-1),
@@ -85,7 +86,8 @@ function App() {
   const screen = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null),
     main = useRef<HTMLElement>(null),
-    last = useRef(0.32);
+    last = useRef(0.32),
+    regWait = useRef<ServiceWorkerRegistration | null>(null);
   const c = s.current,
     m = moods[c.mood];
   function patch(p: Partial<State>, erase = false) {
@@ -102,11 +104,13 @@ function App() {
       player.send();
     try {
       if (!store.save(localStorage, erase ? null : JSON.stringify(next)))
-        return say(
+        return fail(
           "Another tab changed your library. Export this tab’s changes and reload before editing further.",
         );
     } catch {
-      return say("Could not save on this device. Export a backup in Settings.");
+      return fail(
+        "Could not save on this device. Export a backup in Settings.",
+      );
     }
     return true;
   }
@@ -133,7 +137,7 @@ function App() {
     player.state = initial;
     window.addEventListener("storage", (e) => {
       if (e.key === "openvibes" || e.key === null)
-        say("Library changed in another tab. Reload to use those changes.");
+        fail("Library changed in another tab. Reload to use those changes.");
     });
     window.setInterval(() => {
       if (player.active && player.state.current.day === "Local clock")
@@ -149,7 +153,7 @@ function App() {
     player.update = (active, t, error) => {
       play(active);
       if (t !== undefined) time(t);
-      if (error) say(error);
+      if (error) fail(error);
     };
     window.addEventListener("pagehide", () => player.reset());
     window.addEventListener("online", () => network(true));
@@ -166,6 +170,7 @@ function App() {
         navigator.serviceWorker
           .register("/sw.js")
           .then((reg) => {
+            regWait.current = reg;
             const status = () => {
               if (reg.waiting) notify("Update available");
               if (reg.installing?.state === "redundant")
@@ -341,6 +346,9 @@ function App() {
           : "",
       ].join(" ")}
     >
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <header>
         <strong>
           <AudioLines />
@@ -382,7 +390,20 @@ function App() {
           )}
         </aside>
       )}
-      <main ref={main} tabIndex={-1} className={page ? "panel" : "listen"}>
+      {err && (
+        <aside role="alert">
+          {err}
+          <button aria-label="Dismiss error" onClick={() => fail("")}>
+            <X />
+          </button>
+        </aside>
+      )}
+      <main
+        id="main"
+        ref={main}
+        tabIndex={-1}
+        className={page ? "panel" : "listen"}
+      >
         {!page ? (
           <>
             {!immersive && (
@@ -552,7 +573,7 @@ function App() {
                               saved: s.saved.with(i, { ...item, name }),
                               current: edit === i ? { ...c, name } : c,
                             });
-                          else if (name) say("Use at most 60 characters.");
+                          else if (name) fail("Use at most 60 characters.");
                         }}
                       >
                         Rename
@@ -560,7 +581,7 @@ function App() {
                       <button
                         onClick={() => {
                           if (s.saved.length >= 100)
-                            return say("Limit of 100 mixes reached.");
+                            return fail("Limit of 100 mixes reached.");
                           patch({
                             saved: [
                               ...s.saved,
@@ -594,9 +615,7 @@ function App() {
             )}
             {page === 4 && (
               <>
-                {install && (
-                  <button onClick={install}>Install OpenVibes</button>
-                )}
+                {install && <button onClick={install}>Install App</button>}
                 <label>
                   Appearance
                   <select
@@ -677,7 +696,7 @@ function App() {
                           patch(data);
                         }
                       } catch {
-                        say("Invalid or unsupported OpenVibes backup.");
+                        fail("Invalid or unsupported OpenVibes backup.");
                       }
                     }}
                   />
@@ -693,11 +712,45 @@ function App() {
                 >
                   Erase local data
                 </button>
+                <button
+                  onClick={async () => {
+                    if (!("caches" in window))
+                      return say("Offline cache is unavailable here.");
+                    if (
+                      confirm(
+                        "Clear the offline cache? Reload online afterwards to re-cache.",
+                      )
+                    ) {
+                      for (const k of await caches.keys())
+                        if (k.startsWith("openvibes-")) await caches.delete(k);
+                      say("Offline cache cleared.");
+                    }
+                  }}
+                >
+                  Clear offline cache
+                </button>
                 <h2>OpenVibes by Kovina</h2>
                 <p>
                   v0.2.0 ·{" "}
                   <a href="/licenses.txt" target="_blank" rel="noopener">
                     MIT and third-party licenses
+                  </a>
+                </p>
+                <p>
+                  <a href="/privacy" target="_blank" rel="noopener">
+                    Privacy
+                  </a>{" "}
+                  ·{" "}
+                  <a href="/terms" target="_blank" rel="noopener">
+                    Terms
+                  </a>{" "}
+                  ·{" "}
+                  <a
+                    href="https://github.com/sparshsam/openvibes"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Source
                   </a>
                 </p>
                 <p>
@@ -724,9 +777,26 @@ function App() {
         <details className="update">
           <summary>Update available</summary>
           <p>
-            Close all OpenVibes tabs after listening. Reopen to use the update.
-            Your saved library stays here.
+            Apply the update now, or close all OpenVibes tabs after listening
+            and reopen. Your saved library stays here.
           </p>
+          <button
+            onClick={() => {
+              const waiting = regWait.current?.waiting;
+              if (!waiting) {
+                window.location.reload();
+                return;
+              }
+              navigator.serviceWorker.addEventListener(
+                "controllerchange",
+                () => window.location.reload(),
+                { once: true },
+              );
+              waiting.postMessage("skip-waiting");
+            }}
+          >
+            Apply update and reload
+          </button>
           <button onClick={() => notify("")}>Later</button>
         </details>
       )}
@@ -786,7 +856,7 @@ function App() {
                 new FormData(e.currentTarget).get("name"),
               ).trim();
               if (!name || s.saved.length >= 100) {
-                say("Enter a name and keep fewer than 100 saved mixes.");
+                fail("Enter a name and keep fewer than 100 saved mixes.");
               } else save([...s.saved, { ...c, name }], s.saved.length);
               show("");
             }}

@@ -40,10 +40,26 @@ assert.equal(
   false,
 );
 const manifest = JSON.parse(read("dist/manifest.webmanifest"));
+assert.equal(manifest.scope, "/");
+assert.equal(manifest.orientation, "any");
+assert.ok(Array.isArray(manifest.categories) && manifest.categories.length);
+assert.ok(
+  manifest.icons.some(
+    (i) => i.sizes === "512x512" && i.purpose === "any maskable",
+  ),
+);
 const sw = read("dist/sw.js", "utf8");
+assert.ok(sw.includes('version="openvibes-v'));
+assert.ok(sw.includes("skip-waiting") && sw.includes("skipWaiting"));
 for (const f of [
   "/index.html",
   "/assets/" + worker,
+  "/favicon.ico",
+  "/favicon-16x16.png",
+  "/favicon-32x32.png",
+  "/apple-touch-icon.png",
+  "/apple-touch-icon-152x152.png",
+  "/mstile-150x150.png",
   ...manifest.icons.map((i) => i.src),
 ]) {
   assert.ok(read("dist" + f).length);
@@ -52,7 +68,8 @@ for (const f of [
 console.log("Built worklet lifecycle and offline inventory passed");
 const listeners = {};
 let core,
-  claimed = false;
+  claimed = false,
+  skipped = false;
 const storage = new Map();
 const cache = {
   addAll: async (paths) => {
@@ -81,6 +98,9 @@ runInNewContext(sw, {
       },
     },
     addEventListener: (name, callback) => (listeners[name] = callback),
+    skipWaiting: async () => {
+      skipped = true;
+    },
   },
 });
 let task;
@@ -103,6 +123,8 @@ assert.deepEqual(removed, ["openvibes-old"]);
 listeners.message({ ...event, data: "keep-scenes" });
 await task;
 assert.equal(storage.size, 1);
+listeners.message({ data: "skip-waiting" });
+assert.ok(skipped);
 assert.ok([...storage.keys()][0].startsWith("/assets/scenes-"));
 console.log(
   "Offline installation, delayed activation and optional cache passed",

@@ -6,10 +6,26 @@ import {
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 const all = readdirSync("dist", { recursive: true, withFileTypes: true })
-  .filter((f) => f.isFile() && f.name !== "_headers")
+  .filter(
+    (f) =>
+      f.isFile() && f.name !== "_headers" && f.name !== "social-preview.png",
+  )
   .map((f) => (f.parentPath + "/" + f.name).slice(4));
 const optional = all.filter((f) => f.startsWith("/assets/scenes-"));
 const files = all.filter((f) => !optional.includes(f));
+const version = JSON.parse(read("package.json", "utf8")).version;
+const font = all.find((f) => f.includes("/inter-") && f.endsWith(".woff2"));
+if (font) {
+  const html = read("dist/index.html", "utf8");
+  if (!html.includes('as="font"'))
+    write(
+      "dist/index.html",
+      html.replace(
+        "</head>",
+        `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin /></head>`,
+      ),
+    );
+}
 const hash = createHash("sha256").update(read("scripts/sw.js"));
 let size = 0,
   extra = 0;
@@ -31,7 +47,9 @@ if (size > 180000 || !files.some((f) => f.includes("worklet")))
   throw Error("Shell budget or worklet missing");
 write(
   "dist/sw.js",
-  'const version="openvibes-' +
+  'const version="openvibes-v' +
+    version +
+    "-" +
     hash.digest("hex").slice(0, 16) +
     '",files=' +
     JSON.stringify(files) +

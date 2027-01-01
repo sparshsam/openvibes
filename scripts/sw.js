@@ -38,6 +38,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(serve(path));
 });
 self.addEventListener("message", (e) => {
+  if (e.data === "skip-waiting") void self.skipWaiting();
   if (e.data === "keep-scenes")
     e.waitUntil(Promise.allSettled(optional.map(serve)));
 });
