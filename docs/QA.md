@@ -1,5 +1,6 @@
 # Owner acceptance record
 
+Automated/browser QA results for this revision are recorded separately in [QA-Evidence.md](QA-Evidence.md). The rows below remain the owner's subjective listening and physical-device acceptance record.
 All rows are pending manual verification. Run the production build per Development.md. Record commit, OS, browser/version, installed or tab, output device, elapsed time, results and defects for each row. All means desktop Chrome, Edge, Firefox and Safari plus iOS Safari and Android Chrome or Samsung Internet where available. Begin with low hardware volume and listening breaks. P0 blocks release. P1 requires resolution or an explicit documented owner exception.
 
 | ID  | Priority | Platforms | Preconditions                        | Steps                                                                                                  | Expected result                                                                               | Status                      |

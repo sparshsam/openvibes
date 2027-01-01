@@ -4,6 +4,10 @@ Owner acceptance pending. No official release or tag. Preserve the 0.1.0 recover
 
 The candidate has 24 arrangements, including all ten original identities, nine intentions, six pace modes, eight worlds and v2 backups. The smaller library prioritizes deliberate instrumentation and phrasing. A single optional module supplies seven scenes. Future additions depend on listening and device evidence.
 
+## Infrastructure and compliance (2027-01-01)
+
+The repository is published at https://github.com/sparshsam/openvibes (public) with CI, templates, branch protection on `main` (`verify` required) and a Vercel Git link to the existing `openvibes` project. Kovina Standards v1.2.0 compliance, documented deviations and rollback/domain procedures are in CLAUDE.md, docs/DATA.md and docs/Deployment.md. Independent browser QA is in docs/QA-Evidence.md; it does not replace the owner cases below.
+
 ## Automated evidence
 
 Node 24 verification includes 40 tests, strict compilation, formatting, lint, the compiled worklet and simulated worker cache lifecycle. Core gzip size is 152,179 bytes excluding sw.js against 180,000. The optional pack is 1,979 bytes against 30,000. Two Lucide client directive warnings remain in this client-only build. npm audit reported zero known vulnerabilities during development. No new runtime dependencies. MIT retained. See SECURITY.md for plaintext data and trust boundaries.

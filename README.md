@@ -1,24 +1,62 @@
-<p align="center"><img src="public/icon.svg" width="80" alt=""></p>
+<p align="center"><img src="assets/app-icon/icon-source.png" width="96" alt="OpenVibes icon"></p>
 
 # OpenVibes by Kovina
 
-An ambient instrument that plays a new, locally generated score each time you start a session.
+**Mathematically generated sound. Mathematically generated worlds.**
 
-[Run locally](docs/Development.md) · [Owner checklist](docs/QA.md) · [Release status](docs/Release.md)
+An offline, local-first instrument for ambient music and nature sounds — generated live in your browser with no accounts, samples, streams, telemetry or ads.
 
-Choose a mood in Explore, set your device volume low and press Play. Customize opens the Mixer. Save a variation to My Mixes or use Settings to move your collection between devices.
+[Source code](https://github.com/sparshsam/openvibes) · [Development guide](docs/Development.md) · [Owner checklist](docs/QA.md) · [Release status](docs/Release.md) · [MIT License](LICENSE)
 
-| Experience | What you control                                                             |
-| ---------- | ---------------------------------------------------------------------------- |
-| Listen     | Mood, volume, dimming, session duration and fade                             |
-| Mixer      | Six tonal and spatial controls, music, drone and twelve environmental layers |
-| My Mixes   | Save, edit, duplicate, rename and delete                                     |
-| Settings   | Appearance, motion, power, defaults and backup                               |
+> **Status:** v0.2.0 **development candidate** (Experimental `0.2.0`) — published for review in [pull request #1](https://github.com/sparshsam/openvibes/pull/1), not merged or released. No stable release or public domain is active yet.
 
-Your device creates the sound. After the production shell has cached successfully, you can listen offline without accounts, streams or sample packs.
+<p align="center"><img src="assets/hero/hero-dark.png" alt="OpenVibes Listen view with the Horizon world in dark mode" width="900"></p>
 
-## Mathematically generated sound. Mathematically generated worlds.
+## Gallery
 
-The 0.2.0 development candidate contains 24 arrangements and eight worlds. Try Energize and Meditation with the screen in Audio only, then compare their default scenes. Select the intention and tempo below the player to change worlds, pace, local time response or variation seed. Discover a blend in Explore, then save it in Mixer.
+| Dark — Horizon (Calm)                                              | Eight procedural worlds                                          |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| ![Listen view, dark](assets/screenshots/dark/listen-desktop.png)   | ![All eight worlds](assets/screenshots/dark/worlds-montage.png)  |
+| **Light — Aurora (Dream area)**                                    | **Mobile — Bloom (Playful)**                                     |
+| ![Listen view, light](assets/screenshots/light/listen-desktop.png) | ![Mobile listen view](assets/screenshots/dark/mobile-listen.png) |
 
-Built with React, TypeScript, Vite, Canvas 2D and Web Audio. No external music, graphics service or account is required by the instrument. [Product direction](docs/Vision.md) · [Roadmap](docs/Roadmap.md) · [MIT](LICENSE)
+More screenshots live in [`assets/screenshots/`](assets/screenshots/).
+
+## Why OpenVibes
+
+- **Sounds different every session.** 24 moods with distinct instruments, harmony, rhythm and texture — from Deep Sleep's sparse bass drones to Energize's bright mallets and Melancholy's quiet felt phrases.
+- **Worlds, not wallpaper.** Eight mathematical Canvas 2D worlds (Horizon, Aurora, Cosmos, Tide, Ember, Monsoon, Abyss, Bloom) mapped to moods, each with its own identity.
+- **Private by construction.** Everything runs locally in your browser. No accounts, analytics, advertising or remote synthesis. Saved mixes stay on your device.
+- **Works offline.** Install as a PWA; the app shell and optional worlds are cached for offline listening.
+- **Accessible controls.** Keyboard operable, visible focus, skip link, reduced-motion support, static and audio-only presentation modes.
+
+## Features
+
+| Experience   | What you control                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Listen**   | Mood, play/pause, volume, dim view, sleep timer with fade, immersive presentation                                                                                                          |
+| **Explore**  | Search moods, discover a seeded blend, jump to listening intentions                                                                                                                        |
+| **Mixer**    | Six tonal and spatial controls, 14 environmental layers, world, presentation, intention, tempo (Still · Slow · Moderate · Fast · Adaptive · Custom), optional local time-of-day adaptation |
+| **My Mixes** | Save, edit, rename, duplicate and delete mixes (up to 100)                                                                                                                                 |
+| **Settings** | Appearance, motion, audio quality, playback defaults, backup export/import, erase local data, clear offline cache, install app                                                             |
+
+## Built With
+
+React 19 · TypeScript 7 (strict) · Vite 8 · Web Audio & AudioWorklet · Canvas 2D · Inter (self-hosted) · Lucide
+
+## Version Journey
+
+| Version               | Date       | Highlights                                                                                                                                                                                              |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0.2.0** (candidate) | 2027-01-01 | 24 arrangements, eight procedural worlds, nine intentions, six tempo modes, seeded discovery, immersive/audio-only modes, v2 backups with v1 migration, versioned offline cache and apply-update action |
+| **0.1.0** (baseline)  | 2026-12-30 | Ten modal soundscapes, procedural environments, stereo mixer, local mix library, portable backups, offline PWA shell                                                                                    |
+
+See [CHANGELOG.md](CHANGELOG.md) for details.
+
+## Standards & governance
+
+OpenVibes follows the [Kovina ecosystem standards](https://github.com/sparshsam/kovina/tree/main/standards) (v1.2.0). Compliance status, documented deviations and remediation plans are listed in [CLAUDE.md](CLAUDE.md) (identical to [AGENTS.md](AGENTS.md)). Architecture and contracts are in [`docs/`](docs/) — start with [Architecture](docs/Architecture.md), [Audio](docs/Audio.md), [Data](docs/DATA.md) and [Deployment](docs/Deployment.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Kovina. Third-party license notices are bundled in the app at `/licenses.txt`.

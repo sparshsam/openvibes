@@ -21,6 +21,8 @@ npm test runs Node tests. npm run check checks Prettier, Oxlint, tests, strict T
 
 ## Development preview
 
+GitHub is the normal source of deployments: pushes to `feature/v0.2.0-generative-environments` and pull requests create preview deployments in the linked Vercel project; `main` is guarded from automatic production deployment until a release is authorized (see docs/Deployment.md). Verification commands: `npm ci`, `npm run check`, `npm audit`; CI runs the same on Node 24.
+
 Use the owner’s openvibes project on the Vercel Hobby team. Build with Node 24 using vercel.json and publish only dist. No secrets, server functions or databases. Prefer feature branch previews, never promote or change DNS. If Git access is missing a source-file upload can build the same candidate. Check the reported target because Vercel may treat the first deployment as production. Verify authenticated GET responses for root, worklet, entry script, styles, manifest, sw.js and optional scenes. Inspect CSP, no-cache worker and immutable hashed assets. Recheck permissions and remove temporary access when acceptance ends.
 
 The core cache excludes scenes-*.js. First successful use requests retention of that version's world pack. Offline use depends on prior successful caching and available browser storage. A new build may require reloading optional scenes online. No forced activation during playback. The compact notice can be deferred.
