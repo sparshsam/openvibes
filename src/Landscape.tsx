@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { random } from "./score.ts";
+import { random } from "./random.ts";
 export function Landscape({ hue }: { hue: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -9,7 +9,7 @@ export function Landscape({ hue }: { hue: number }) {
         h = (canvas.height = Math.round(canvas.clientHeight * 2));
       if (!w || !h) return;
       const ctx = canvas.getContext("2d")!,
-        rng = random(82),
+        rng = random(82, "visual.horizon"),
         x = w / 2,
         y = h * 0.44,
         r = Math.min(h * 0.16, w * 0.14);

@@ -1,4 +1,4 @@
-import { random } from "./score.ts";
+import { random } from "./random.ts";
 export const sine = (cycles: number) => Math.sin(2 * Math.PI * cycles);
 export class Nature {
   rng;

@@ -1,4 +1,5 @@
-import { Score, hz, moods, random } from "./score.ts";
+import { Score, hz, moods, layers } from "./score.ts";
+import { derive } from "./random.ts";
 import { Nature, sine } from "./nature.ts";
 import { defaults } from "./data.ts";
 export function envelope(seconds: number, minutes: number, fade: number) {
@@ -38,8 +39,10 @@ export class Engine {
     this.rate = rate;
     this.seed = seed;
     this.score = new Score(seed);
-    const rng = random(seed);
-    this.fields = this.levels.map(() => new Nature(rng() * 2 ** 32, rate));
+
+    this.fields = this.levels.map(
+      (_, i) => new Nature(derive(seed, "nature/" + layers[i]), rate),
+    );
     this.delay = new Float32Array(Math.floor(rate * 0.337));
   }
   tone(i: number, f: number) {

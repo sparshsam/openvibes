@@ -1,3 +1,5 @@
+import { random } from "./random.ts";
+export { random } from "./random.ts";
 export const layers = [
   "Music",
   "Drone",
@@ -187,12 +189,6 @@ export const moods = [
   ),
 ];
 export type Mood = (typeof moods)[number];
-export function random(seed: number) {
-  return () => {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-}
 export const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
 export function chord(m: Mood, d: number) {
   return [0, 2, 4].map(
@@ -207,7 +203,7 @@ export class Score {
   notes = [48, 55, 62];
   rng;
   constructor(seed: number) {
-    this.rng = random(seed);
+    this.rng = random(seed, "audio.score");
   }
   tick(t: number, m: Mood, density: number) {
     if (t >= this.next) {
