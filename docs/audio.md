@@ -1,47 +1,46 @@
-# Audio engine and contracts
+# Audio generation 2
 
-## Scheduling
+The worklet renders the same TypeScript Engine used in Node. At 512-frame intervals the score evaluates scalar deadlines against a continuously integrated musical clock. Fixed state holds three harmonic voices, nine rotating articulated voices, a two-note drone, one soft pulse and one generator per environment. Reused attack slots taper the previous output over about 8 ms. Stop releases the node. Pause retains the processor for resume.
 
-Player owns a lazily resumed context and one stereo worklet. A serial number rejects stale acknowledgments. Worklet blocks render one frame at a time and report seconds and pause completion. Pause ramps down over about 167 ms then freezes frame progress. Stop disposes the processor and suspends the context. Timer minutes measure rendered session time including the pause ramp. Changing the total below elapsed time ends playback. An interruption reported by the context discards the session. Timer expiry is independent of UI intervals.
+## Arrangement grammar
 
-## Musical model
+A profile defines tonic, mode, harmonic path, harmonic span, event gap, color, layer and character settings. arrangements.ts defines world, intention, strike family, harmonic bed strength, native BPM, motif, scale-degree voicing and pulse strength. Motif digits select chord voices, dots create rests, every fourth phrase reverses and controlled substitutions and omissions vary delivery. Seeded route skips vary harmony. Voice leading minimizes register movement among bounded inversions. Choices include open fifths, suspended fourths, sevenths and ninths. Deep Sleep intentionally omits melodic strikes. Pitch uses equal temperament with A4 at 440 Hz.
 
-score.ts maps MIDI pitch through equal temperament around A4 at 440 Hz. Each factory profile declares a MIDI tonic, seven scale offsets, scale-degree path, chord and motif intervals in seconds, articulation, mix and hue. Articulations 0 through 3 select soft, bell, plucked and enhanced harmonic voices. Evaluate every 512 frames. Occasionally skip a path step, vary the chord duration, minimize summed movement over valid triad inversions, then walk chord tones with a forward bias one octave higher. A zero interval disables melodic attacks. Complexity changes spacing and upper voice gain. Three sustained voices glide between targets, with three rotating finite attacks and a two-note drone. Fixed slots bound work even over long sessions.
+The nine synthesized articulations are glass (inharmonic upper pair), reed (slow third harmonic), felt (rapid overtone damping), pluck (decaying harmonic stack), tines (phase modulation), mallet (short near-fourth partial), choir (beating pairs), bowl (slow inharmonic ring) and bass (low register with octave). Pads combine sine pairs, phase modulation and detune. Low power suppresses detuned partners. The optional downbeat is a decaying swept sinusoid. There are no sampled instruments.
 
-A linear congruential generator drives decisions. Each field has its own stream. Sessions pick a fresh seed. Identical seeds, control histories, sample rates and tick sequences support repeatable events. Floating-point math and clock differences preclude cross-device sample identity.
+| Mood       | Default world | Strike family | Time base |
+| ---------- | ------------- | ------------- | --------- |
+| Calm       | Horizon       | reed          | Free      |
+| Deep Sleep | Abyss         | Drone only    | Free      |
+| Dream      | Aurora        | glass         | Free      |
+| Focus      | Horizon       | tines         | 64 BPM    |
+| Meditation | Bloom         | bowl          | Free      |
+| Cozy       | Ember         | pluck         | 68 BPM    |
+| Cosmic     | Cosmos        | choir         | Free      |
+| Melancholy | Monsoon       | felt          | Free      |
+| Energize   | Bloom         | mallet        | 108 BPM   |
+| Reading    | Horizon       | felt          | Free      |
+| Nostalgic  | Ember         | tines         | 73 BPM    |
+| Hopeful    | Aurora        | felt          | 86 BPM    |
+| Curious    | Bloom         | pluck         | 98 BPM    |
+| Determined | Cosmos        | bass          | 92 BPM    |
+| Weightless | Abyss         | reed          | Free      |
+| Rainy      | Monsoon       | tines         | Free      |
+| Oceanic    | Tide          | choir         | Free      |
+| Nocturnal  | Abyss         | bowl          | Free      |
+| Sunlit     | Tide          | pluck         | 114 BPM   |
+| Mysterious | Cosmos        | glass         | Free      |
+| Majestic   | Aurora        | choir         | 54 BPM    |
+| Playful    | Bloom         | mallet        | 122 BPM   |
+| Grounded   | Ember         | bass          | Free      |
+| Solitary   | Monsoon       | felt          | Free      |
 
-## Rendering
+## Nature and output
 
-Engine combines sines, detuned pairs, phase-modulated overtones, attack ramps and exponential decays. Motion drives independent pitch LFOs, shared stereo movement and gust depth. Low power fades out detuned partners. Nature uses uniform noise and parallel one-pole bands. Pink approximates a spectral slope with weighted bands, brown uses a leaky low pass. Gentle rain excites isolated pitched drops, heavy rain layers dense transients on gusts. Ocean swells emphasize foam at crests. Stream bubbles sweep pitch. Wind couples turbulence with a drifting whistle. Forest adds intermittent chirps, fire adds short broadband pops, thunder uses long decays and rolling low bands, and fan combines rotor harmonics with modulated air. These are stylizations awaiting listening approval.
+Gentle rain excites pitched drops, heavy rain combines transients and turbulent noise, ocean adds foam at crests and stream sweeps bubble pitch. Wind mixes gusts and fluting, forest adds chirps, fire uses crackles, thunder uses long rolling bursts and fan combines rotor tones and air. White, pink and brown use flat, multi-band and leaky low-pass approximations.
 
-Layer gains approach targets exponentially. Near-zero layers skip synthesis. Environment scales the nature bus. Normalize by the greater of one and the Euclidean norm of gains. Warmth lowers the low-pass cutoff. Subtract a slow DC estimate and feed a fixed 337 ms delay at feedback 0.35. Space controls asymmetric returns. Intensity controls drive. Master volume starts at 32%. A slew-limited timer, transport gain and 0.76-scaled tanh bound output. Nonfinite output mutes both channels. Digital ceilings cannot predict physical loudness.
+Smooth enabled gains independently and skip near-silent layers. Normalize by at least the Euclidean gain norm when above unity. Apply warmth filtering, DC subtraction, a 337 ms delay with 0.35 feedback, asymmetric stereo returns, bounded movement, transport, master and timer envelopes. The final tanh has a 0.76 digital ceiling. Nonfinite stereo output is silenced. Hardware loudness remains outside this limit. Start with low device volume.
 
-## Backup v1
+## Verification limits
 
-One localStorage key, openvibes, stores small synchronous JSON snapshots capped at 100 saved mixes. No audio blobs or playback history. State includes version 1, current, saved, volume in [0,1], integer minutes 0–1440, fade 1–3600 seconds, theme Dark/Light/System, motion System/Static and boolean eco. A Mix has version 1, name of 1–60 characters, zero-based mood index, 14 normalized levels, 14 boolean enabled flags and six normalized shape values. The arrays in score.ts define immutable v1 order. Increment schema and migrate before reordering. Version 0 accepts current only and restores remaining defaults. Unknown versions fail closed. Invalid startup data raises a warning and defaults apply. Subsequent edits replace the damaged snapshot.
-
-To extend, add profiles in score.ts, test harmonic limits and score density, update the owner matrix and check levels. New layers also require DSP routing, a schema migration and signal analysis.
-
-## Review evidence and coverage gaps at 62307dd
-
-Offline tests import the same Engine that the worklet instantiates. They bypass Web Audio transport. The separate scripts/verify.mjs harness runs the emitted bundle with a stub port, 48 kHz rate and 128-frame buffers. It checks initial silence, one elapsed second, left-channel activity, pause acknowledgment, silence, resume and disposal. Fresh zero buffers mimic the host. It does not verify browser loading, real message timing, device latency, processor deadlines, stereo routing or timer expiry. Player tests fake context suspension and module failure separately.
-
-| Evidence                                                                                                                                                                      | What remains unproven                                                                                                                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Each profile renders four seconds at 24 kHz. Tests bound both peaks and check left mean, energy floor and maximum adjacent delta. Drone projection compares root and 4.2 kHz. | Few harmonic changes occur in four seconds. A ceiling can hide sustained limiting. A broad step threshold can miss audible clicks. There is no perceptual loudness test.                                                                      |
-| A minute at 16 kHz with all levels and master at maximum switches mood once. Both channels stay bounded and the final left sample is zero after expiry.                       | The test checks neither instantaneous deadline accuracy nor the fade trajectory. Slewing and transport ramps affect final acknowledgment. Rendering stops advancing while suspended. A context interruption can discard the session entirely. |
-| Nature tests measure finite aggregate energy and order high-frequency difference energy for white, pink and brown. Thunder has a longer window.                               | Distinct envelopes, pitch sweeps and modulation justify separate designs. Spectral ordering alone cannot establish target slopes, independence, long-term filter stability or realism.                                                        |
-| Two scores with seed 23 compare returned melody events at one-second ticks for ten simulated hours per mood. Notes remain in register and mode.                               | The test does not compare complete chord histories, production cadence, allocation rate or process memory. Deadline scalars, three melody slots and fixed delay storage bound core state by inspection. Message backlog remains unmeasured.   |
-
-### Additional terminal probes
-
-Using Node 24, run two Engine instances per rate with seed 123, fresh Calm, all layers enabled at unity, master 1 and default character. Switch mood index to 6 after two seconds without replacing levels. Compare both channels sample by sample for four seconds. Paired renders agreed within each rate. Peak across channels, left RMS and maximum left adjacent change were respectively 0.30456, 0.06881, 0.02020 at 44.1 kHz and 0.28033, 0.06736, 0.01885 at 48 kHz. These short runs do not bound all seeds or describe listening comfort.
-
-**Stream correlation.** Engine initializes nature generators from consecutive outputs of the same LCG they use internally. On a fresh 48 kHz Engine with seed 123, discard one raw draw from fields[11], then compare its next 1,000 raw draws to fields[12]. All matched. Separate mutable state prevents one layer from advancing another, but these sequences are shifted copies. Actual sample consumption varies by generator. This is a verified limitation of the stream design, with unknown audible significance. Mood re-entry also resets score randomness from seed plus mood index. Preserve legacy behavior until a versioned change is approved.
-
-### Recommended hardening order
-
-1. Drive compiled blocks and a reference Engine with a controlled seed. Compare both channels, changing block lengths, settings and sample rates. Test zero-gain pause, rapid stop/start, stale replies, failed startup, mid-fade timer edits and missing render blocks. Assert exact frame semantics and no unsolicited resume.
-2. Track pre-limiter drive, time near the ceiling, internal finite state, DC and windowed RMS before and after rapid changes. Exercise very short and overlong fades, resonant tails, combined layers and isolated voices over multiple seeds. Fail tests on hidden numerical corruption even when output mutes.
-3. Record complete chord and melody traces at real scheduling cadence. Check different seeds, independent named streams, toggled layers and graphics on/off. Soak real blocks separately from accelerated event tests. Sample heap trends and bound pending commands. Measure filter spectra over bands and cross-correlation at multiple lags.
-4. Add non-browser failure simulations for quota denial, stale storage revisions, cache install failure and activation. Reserve audible transients, musical variation, fatigue and naturalness for owner judgment.
+Tests compare one-hour score traces at 48 kHz with 512-frame steps and ten-hour coarse schedules. Short per-mood renders and 40-second all-layer renders at 44.1 and 48 kHz exercise different failure modes. Bounds on drive, adjacent changes, peaks, delay and filter state are regression checks. The compiled worklet harness tests simulated 128-frame blocks. None proves overnight resource stability, realism, musical quality or perceptual differences. Long device sessions remain in [QA](qa.md).

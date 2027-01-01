@@ -1,5 +1,7 @@
 # Evidence, research leads and licensing
 
+Historical research at cd02c1b. The correlated v1 stream initialization was replaced in algorithm 2. See audio.md for current evidence.
+
 ## Evidence boundaries
 
 The owner supplied the audiovisual direction and named inspiration. No separate study corpus or source measurements accompanied this review. Treat claims about other products, generation methods and performance as unverified. No proprietary binaries, assets, interface reproductions, REA installation or generation services were used.

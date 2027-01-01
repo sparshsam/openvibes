@@ -17,10 +17,8 @@ Choose a mood in Explore, set your device volume low and press Play. Customize o
 
 Your device creates the sound. After the production shell has cached successfully, you can listen offline without accounts, streams or sample packs.
 
-Built with TypeScript, React, Vite and Web Audio. **0.1.0** is the first candidate, pending owner review. [MIT](LICENSE).
+## Mathematically generated sound. Mathematically generated worlds.
 
-## Where OpenVibes is going
+The 0.2.0 development candidate contains 24 arrangements and eight worlds. Try Energize and Meditation with the screen in Audio only, then compare their default scenes. Select the intention and tempo below the player to change worlds, pace, local time response or variation seed. Discover a blend in Explore, then save it in Mixer.
 
-**Mathematically generated sound. Mathematically generated worlds.**
-
-Today the instrument pairs local synthesis with a procedural lunar landscape. The [product vision](docs/vision.md) describes future worlds that adapt to listening intentions. Aurora and the [roadmap](docs/roadmap.md) are proposals. The current candidate remains at 0.1.0.
+Built with React, TypeScript, Vite, Canvas 2D and Web Audio. No external music, graphics service or account is required by the instrument. [Product direction](docs/vision.md) · [Roadmap](docs/roadmap.md) · [MIT](LICENSE)

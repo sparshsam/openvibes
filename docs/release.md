@@ -1,29 +1,15 @@
-# 0.1.0 release readiness
+# 0.2.0 development review
 
-**Local candidate only. Owner acceptance pending.** No remote release, tag or deployment. See qa.md for gates and operations.md for build and rollback. Record approval against a specific commit after retesting fixes.
+Owner acceptance pending. No official release or tag. Preserve the 0.1.0 recovery branch at 62307dd and reviewed main at cd02c1b. The initial owner evaluation of 0.1.0 favored the experience and identified mood similarity as the primary issue. It does not certify this revision.
 
-Reviewed sparshsam/kovina standards index, foundational, project, shared, website, PWA and process guidance. Selected the permitted MIT license, local Inter and a dedicated instrument layout. Release-specific deviations include no screenshots or browser audits, opt-in installation where supported, and delayed worker activation. English only. Full ecosystem compliance and WCAG conformance remain unverified.
+The candidate has 24 arrangements, including all ten original identities, nine intentions, six pace modes, eight worlds and v2 backups. The smaller library prioritizes deliberate instrumentation and phrasing. A single optional module supplies seven scenes. Future additions depend on listening and device evidence.
 
-Node checks cover 17 tests, 10 simulated score hours per profile, short signal renders, a minute of combined gain stress, backup boundaries and fake context recovery. A separate compiled processor harness verifies blocks and cache inventory. Shell budget 180,000 gzip bytes excluding sw.js keeps the complete local tool small enough for repeat installs. Baseline about 143 KB. Vite reports two Lucide client directive warnings. This is a client-only app. No server-component behavior depends on them.
+## Automated evidence
 
-The original npm audit returned zero known vulnerabilities. Shipped React, React DOM and Scheduler use MIT, Lucide includes ISC and MIT notices and Inter uses OFL. Build tooling includes permissive and MPL packages and is excluded from dist. Generated licenses.txt retains shipped notices. Audit results do not predict future vulnerabilities.
+Node 24 verification includes 40 tests, strict compilation, formatting, lint, the compiled worklet and simulated worker cache lifecycle. Core gzip size is 152,179 bytes excluding sw.js against 180,000. The optional pack is 1,979 bytes against 30,000. Two Lucide client directive warnings remain in this client-only build. npm audit reported zero known vulnerabilities during development. No new runtime dependencies. MIT retained. See SECURITY.md for plaintext data and trust boundaries.
 
-## Remaining risks and platform options
+## Release gates
 
-- Static accessibility review covered native ranges, labels, focus, semantic buttons, dialogs and motion controls. Owner must verify actual rendering, contrast, touch, keyboard order and assistive technology.
-- Requires secure context, modern JavaScript, Canvas, ResizeObserver and AudioWorklet. No legacy synthesis fallback. WebKit on iOS may suspend audio when locked. Mobile power management can freeze timers and tabs. OS routing, Bluetooth fallback, media metadata and installation differ by platform. No background playback guarantee. Paused sessions retain a silent processor for resume. Stop releases it.
-- Validate battery use, latency, sustained CPU, deployment headers, cache updates, interruption handling and storage failures on hardware. No device benchmarks yet. Mix backups replace the library after confirmation. No multi-tab synchronization.
-- For native ports, freeze event fixtures and JSON contracts. Port the bounded block renderer behind a stereo buffer interface and compare timing and spectrum against Node fixtures. Use AVAudioEngine and AVAudioSession on iOS, Oboe and audio focus on Android, WASAPI on Windows, Core Audio on macOS and PipeWire on Linux. Implement native lifecycle, accessibility, persistence and media controls per platform. Verify signed packages and device energy use separately.
+All 69 [owner cases](qa.md) remain pending for this candidate. No subjective evaluation, physical device measurements or browser conformance conclusions follow from the numerical tests. Block on indistinguishable arrangements, objectionable sound, playback interruptions under normal foreground operation, inaccessible essential actions, unrecoverable data loss or unexpected autoplay.
 
-## Owner disposition required
-
-The review found no mismatch in baseline counts or artifacts and no demonstrated critical failure in the exercised paths. Coverage limits are detailed in [audio](audio.md). An absence of failures in Node cannot clear the following gates.
-
-| Class                                       | Examples and decision                                                                                                                                                                                                                                                                                                           |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Potential release blockers                  | Musical fatigue, unacceptable natural realism, clicks or overload, unrequested restart, failed offline launch after successful caching, lost edits during ordinary use or inaccessible essential controls. Listening, accessibility, long-session thermal and battery behavior still need owner evidence. Block on P0 failures. |
-| Acceptable with disclosure and owner review | Single-writer storage, backup replacement, English-only UI and a modern secure-context AudioWorklet requirement. Offer backup before destructive tests. Multiple tabs can silently overwrite changes.                                                                                                                           |
-| Future improvements                         | Revision conflict warnings, recovery on eviction, stream decorrelation under a new algorithm version, canvas limits and stronger integration tests. Escalate any demonstrated data loss, energy regression or audible degradation before release.                                                                               |
-| Platform-controlled limits                  | Browser quota eviction, suspension or process termination, device routing, Media Session availability and differing PWA install flows. Document actual behavior per device. The application remains responsible for clear failures and safe recovery.                                                                           |
-
-The [roadmap](roadmap.md) is provisional. No implementation change, approval, remote operation or publication is implied by this review.
+Test OS locking, Bluetooth routing, thermal behavior, native fullscreen, cache eviction, keyboard and assistive technology before acceptance. Use HTTPS or localhost with modern AudioWorklet support. Timer progress follows rendered frames and pauses during suspension. Clock updates may be throttled. Snapshot comparisons reduce conflicts but simultaneous writes remain possible. Optional worlds require a prior successful fetch. The archive at cd02c1b documents the original review.

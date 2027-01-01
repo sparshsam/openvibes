@@ -4,15 +4,9 @@
 
 OpenVibes is a local instrument for inhabiting an evolving place. A listener should be able to close their eyes, lock the screen where the OS permits, or disable every visual without changing the score. A scene can suggest a musical change through light and space without tracking every note.
 
-The owner sets this direction. [Current architecture](architecture.md) records what ships in the candidate. [Environment contracts](environment-architecture.md) and [Aurora](procedural-visuals.md) are proposals. Only the owner can authorize the [next milestone](roadmap.md).
+The 0.2.0 candidate introduces independently selectable mood, intention, world, pace and atmosphere. A mood specifies an arrangement, an intention biases activity and a world provides a mathematical place. A person can choose Aurora while reading, keep its palette and move to a different musical language, or turn off visuals entirely. Preserve the original ten entry points and the user's explicit volume, timer and layer decisions.
 
-## Two independent choices
-
-A listening intention sets constraints such as note density, register, rate of change and distraction tolerance. A world supplies a recognizable palette, spatial grammar, instrumental colors and rules for variation. Keep existing mood names as the entry point. Sleep can start from Deep Sleep, relaxation from Calm and dreaming from Dream. Retain Focus, Meditation, Reading, Energize, Cozy, Cosmic and Melancholy. No renaming or reassignment of saved mixes.
-
-For example, Aurora might retain a distant sustained fifth and a folded luminous band across intentions. Focus would hold harmony longer and suppress bright attacks. Dream could admit gentle upper extensions and wider folds. An explicit user mute, master level, timer or motion restriction always wins. Choosing no world preserves the existing instrument.
-
-Aurora, Abyss, Cosmos, Horizon, Monsoon, Ember, Bloom, Stillness, Dunes and Tide are creative leads. No catalog or delivery commitment is implied.
+See [current architecture](architecture.md), [environment contracts](environment-architecture.md), [worlds](procedural-visuals.md) and the [provisional roadmap](roadmap.md). More world-specific orchestration remains a future direction.
 
 ## Product constraints
 
