@@ -33,7 +33,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== "GET")
     return;
-  const path = url.pathname === "/" ? "/index.html" : url.pathname;
+  const aliases = { "/privacy": "/privacy.html", "/terms": "/terms.html" };
+  const path =
+    url.pathname === "/"
+      ? "/index.html"
+      : (aliases[url.pathname] ?? url.pathname);
   if (files.includes(path) || optional.includes(path))
     event.respondWith(serve(path));
 });

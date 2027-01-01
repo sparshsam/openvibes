@@ -124,13 +124,17 @@ test("media session metadata, handlers, state and audio session lifecycle", () =
     "pause",
     "play",
     "previoustrack",
+    "seekbackward",
+    "seekforward",
+    "seekto",
     "stop",
   ]);
   for (const action of ["play", "pause", "stop", "previoustrack", "nexttrack"])
     handlers.get(action)!();
   assert.deepEqual(calls, ["play", "pause", "stop", "previous", "next"]);
-  for (const forbidden of ["seekto", "seekbackward", "seekforward", "skipad"])
-    assert.equal(handlers.has(forbidden), false);
+  for (const blocked of ["seekto", "seekbackward", "seekforward"])
+    assert.equal(handlers.get(blocked), null);
+  assert.equal(handlers.has("skipad"), false);
 
   adapter.setPlaying(false, 0);
   assert.equal(ms.playbackState, "none");
@@ -152,10 +156,70 @@ test("media session metadata, handlers, state and audio session lifecycle", () =
   assert.equal(audioTypes.at(-1), "playback");
 
   adapter.release();
-  for (const action of ["play", "pause", "stop", "previoustrack", "nexttrack"])
+  for (const action of [
+    "play",
+    "pause",
+    "stop",
+    "previoustrack",
+    "nexttrack",
+    "seekbackward",
+    "seekforward",
+    "seekto",
+  ])
     assert.equal(handlers.get(action), null);
   assert.equal(ms.playbackState, "none");
   assert.equal(audioSession.type, "auto");
+});
+
+test("refresh re-registers metadata, handlers and state after WebKit clears them", () => {
+  const { env, ms, handlers, caps } = mockEnv();
+  const adapter = new PlaybackAdapter(caps, env);
+  const info: MediaInfo = {
+    title: "Energize",
+    artist: "OpenVibes",
+    album: "Bloom",
+    artwork: [{ src: "/512.png", sizes: "512x512", type: "image/png" }],
+  };
+  const calls: string[] = [];
+  adapter.setMetadata(info);
+  adapter.attachHandlers({
+    play: () => calls.push("play"),
+    pause: () => {},
+    stop: () => {},
+    previous: () => calls.push("prev"),
+    next: () => calls.push("next"),
+  });
+  adapter.setPlaying(true);
+  assert.equal(ms.playbackState, "playing");
+
+  // Simulate WebKit clearing Media Session when playback starts/restarts.
+  ms.metadata = null;
+  ms.playbackState = "none";
+  handlers.clear();
+  adapter.refresh();
+  const meta = ms.metadata as { init: MediaInfo } | null;
+  assert.ok(meta);
+  assert.equal(meta.init.title, "Energize");
+  assert.equal(ms.playbackState, "playing");
+  for (const action of ["play", "pause", "stop", "previoustrack", "nexttrack"])
+    assert.equal(typeof handlers.get(action), "function");
+  for (const blocked of ["seekbackward", "seekforward", "seekto"])
+    assert.equal(handlers.get(blocked), null);
+  handlers.get("previoustrack")!();
+  handlers.get("nexttrack")!();
+  assert.deepEqual(calls, ["prev", "next"]);
+
+  // A later metadata change is re-applied by refresh too.
+  adapter.setMetadata({ ...info, title: "Calm", album: "Horizon" });
+  ms.metadata = null;
+  adapter.refresh();
+  assert.equal((ms.metadata as { init: MediaInfo }).init.title, "Calm");
+
+  adapter.release();
+  handlers.clear();
+  adapter.refresh();
+  assert.equal(handlers.size, 0);
+  assert.equal(ms.metadata, null);
 });
 
 test("unsupported APIs degrade without throwing and report platform messages", () => {

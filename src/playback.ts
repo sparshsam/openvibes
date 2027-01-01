@@ -58,6 +58,10 @@ const ACTIONS = [
   "previoustrack",
   "nexttrack",
 ] as const;
+// iOS exposes only two transport slots beside play/pause and otherwise shows
+// native skip-by-ten-seconds buttons. Explicitly clearing these frees the
+// slots for previoustrack/nexttrack; OpenVibes has no finite seek position.
+const BLOCKED_ACTIONS = ["seekbackward", "seekforward", "seekto"] as const;
 
 export function detectCapabilities(nav?: unknown, win?: unknown): Capabilities {
   const n = (nav ??
@@ -107,6 +111,8 @@ export class PlaybackAdapter {
   caps: Capabilities;
   private env: AdapterEnv;
   private registered = new Set<string>();
+  private handlers?: MediaHandlers;
+  private metadata?: MediaInfo;
   private metadataApplied = false;
   private elapsed = 0;
   private playing = false;
@@ -120,39 +126,66 @@ export class PlaybackAdapter {
 
   /** Register supported system media commands. Unsupported ones are skipped. */
   attachHandlers(handlers: MediaHandlers): void {
+    this.handlers = handlers;
+    this.applyHandlers();
+  }
+
+  private applyHandlers(): void {
     const ms = this.env.mediaSession;
-    if (!ms) return;
+    if (!ms || !this.handlers) return;
     const map: Record<(typeof ACTIONS)[number], (() => void) | undefined> = {
-      play: handlers.play,
-      pause: handlers.pause,
-      stop: handlers.stop,
-      previoustrack: handlers.previous,
-      nexttrack: handlers.next,
+      play: this.handlers.play,
+      pause: this.handlers.pause,
+      stop: this.handlers.stop,
+      previoustrack: this.handlers.previous,
+      nexttrack: this.handlers.next,
     };
     for (const action of ACTIONS) {
       const handler = map[action];
-      if (!handler) continue;
       try {
-        ms.setActionHandler(action, handler);
-        this.registered.add(action);
+        ms.setActionHandler(action, handler ?? null);
+        if (handler) this.registered.add(action);
       } catch {
         /* Action unsupported by this browser */
       }
     }
+    for (const action of BLOCKED_ACTIONS)
+      try {
+        ms.setActionHandler(action, null);
+      } catch {
+        /* Action unsupported by this browser */
+      }
   }
 
   /** Update lock-screen/Control Centre metadata. Never sets seek controls. */
   setMetadata(info: MediaInfo): void {
+    this.metadata = info;
+    this.applyMetadata();
+  }
+
+  private applyMetadata(): void {
     const ms = this.env.mediaSession;
-    if (!ms) return;
+    if (!ms || !this.metadata) return;
     try {
       ms.metadata = this.env.mediaMetadata
-        ? new this.env.mediaMetadata(info)
-        : info;
+        ? new this.env.mediaMetadata(this.metadata)
+        : this.metadata;
       this.metadataApplied = true;
     } catch {
       /* Metadata unsupported */
     }
+  }
+
+  /**
+   * Re-apply metadata, action handlers and playback state. WebKit clears
+   * Media Session registrations when playback starts or restarts, and again
+   * when the Now Playing session changes; call after playback begins, on
+   * mood/world change and on visibility/pageshow return.
+   */
+  refresh(): void {
+    this.applyMetadata();
+    this.applyHandlers();
+    this.setPlaying(this.playing, this.elapsed);
   }
 
   /** Keep system playback state aligned with the authoritative player state. */
@@ -246,7 +279,7 @@ export class PlaybackAdapter {
     this.outputCleanup?.();
     const ms = this.env.mediaSession;
     if (ms) {
-      for (const action of this.registered) {
+      for (const action of [...ACTIONS, ...BLOCKED_ACTIONS]) {
         try {
           ms.setActionHandler(action, null);
         } catch {
@@ -264,6 +297,8 @@ export class PlaybackAdapter {
         /* Ignore */
       }
     }
+    this.handlers = undefined;
+    this.metadata = undefined;
     this.registered.clear();
     this.setSessionActive(false);
     this.playing = false;

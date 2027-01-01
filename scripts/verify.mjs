@@ -126,6 +126,22 @@ assert.equal(storage.size, 1);
 listeners.message({ data: "skip-waiting" });
 assert.ok(skipped);
 assert.ok([...storage.keys()][0].startsWith("/assets/scenes-"));
+// Offline legal-page aliases are served from the cached HTML files.
+storage.clear();
+storage.set("/privacy.html", new Response("privacy"));
+storage.set("/terms.html", new Response("terms"));
+let responded;
+listeners.fetch({
+  request: { url: "https://example.org/privacy", method: "GET" },
+  respondWith: (promise) => (responded = promise),
+});
+assert.equal(await (await responded).text(), "privacy");
+responded = undefined;
+listeners.fetch({
+  request: { url: "https://example.org/terms", method: "GET" },
+  respondWith: (promise) => (responded = promise),
+});
+assert.equal(await (await responded).text(), "terms");
 console.log(
   "Offline installation, delayed activation and optional cache passed",
 );

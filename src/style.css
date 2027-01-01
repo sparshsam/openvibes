@@ -208,6 +208,13 @@ small {
   color: var(--muted);
   margin: 10px 0;
 }
+.hint {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin: 4px auto 10px;
+  max-width: 34rem;
+}
 .transport {
   gap: 24px;
   margin: 24px auto 14px;

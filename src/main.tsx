@@ -158,11 +158,13 @@ function App() {
       if (!document.hidden) {
         player.reconcileTimer();
         player.adapter.recoverAudioSession(player.active);
+        player.adapter.refresh();
       }
     });
     window.addEventListener("pageshow", () => {
       player.reconcileTimer();
       player.adapter.recoverAudioSession(player.active);
+      player.adapter.refresh();
     });
     player.update = (active, t, error, notice) => {
       play(active);
@@ -221,7 +223,16 @@ function App() {
         { src: "/512.png", sizes: "512x512", type: "image/png" },
       ],
     });
+    player.adapter.refresh();
   }, [c.name, c.world]);
+  useEffect(() => {
+    if (!playing) return;
+    // WebKit clears Media Session registrations when playback starts; reapply
+    // immediately and once more after the Now Playing session settles.
+    player.adapter.refresh();
+    const settle = setTimeout(() => player.adapter.refresh(), 450);
+    return () => clearTimeout(settle);
+  }, [playing, c.name, c.world]);
   useEffect(() => {
     if (modal) dialog.current?.showModal();
     else dialog.current?.close();
@@ -516,6 +527,12 @@ function App() {
                   />
                 </details>
                 <h2>Character</h2>
+                <p className="hint">
+                  Intensity scales level, Complexity shapes phrase density and
+                  harmonics, Warmth filters brightness, Motion deepens drift and
+                  stereo movement, Space adds echo, and Environment balances
+                  enabled rain, ocean and noise layers.
+                </p>
                 {controls.map((name, i) => (
                   <label key={i}>
                     {name}
@@ -526,6 +543,14 @@ function App() {
                     />
                   </label>
                 ))}
+                {!c.enabled.some(
+                  (on, i) => i >= 2 && on && c.levels[i] > 0,
+                ) && (
+                  <small className="hint">
+                    No environmental layer is enabled; Environment has nothing
+                    to balance yet.
+                  </small>
+                )}
                 <h2>Layers</h2>
                 {layers.map((name, i) => (
                   <div className="layer" key={i}>
@@ -749,14 +774,12 @@ function App() {
                   <>
                     <h2>iPhone and iPad playback</h2>
                     <p>
-                      iOS pauses browser-generated audio when Safari is moved to
-                      the background or the screen locks. Keep this tab in the
-                      foreground with the screen on for continuous listening.
-                      System playback controls appear while audio is playing.
-                      Use Install App above to add OpenVibes to the home screen,
-                      though WebKit has known background-audio limitations in
-                      both Safari and installed web apps. A native app is the
-                      planned path for reliable background playback.
+                      On iPhone and iPad, playback continues when Safari is
+                      backgrounded or the screen is locked, using the system
+                      playback audio session. Control Centre and the lock screen
+                      provide play, pause and stop, and previous/next mood
+                      controls where iOS offers track skipping. Use Install App
+                      above to add OpenVibes to your home screen.
                     </p>
                   </>
                 )}
