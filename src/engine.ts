@@ -17,7 +17,10 @@ export class Engine {
   clock = 0;
   motionTime = 0;
   beatAge = 10;
-  strength = [0, 0, 0];
+  strength = new Float64Array(9);
+  attackPhase = new Float64Array(9);
+  tails = new Float64Array(9);
+  previousTone = new Float64Array(9);
   lastSeed = -1;
   params = resolve(defaults.current, 12, 0);
   variation = random(0);
@@ -37,8 +40,8 @@ export class Engine {
   levels = defaults.current.levels.map(() => 0);
   phase = new Float64Array(12);
   freq = new Float64Array(3);
-  bells = [0, 0, 0];
-  ages = [20, 20, 20];
+  bells = new Float64Array(9);
+  ages = new Float64Array(9).fill(20);
   slot = 0;
   left = 0;
   right = 0;
@@ -92,11 +95,14 @@ export class Engine {
       this.clock = 0;
       this.motionTime = 0;
       this.beatAge = 10;
+      if (this.frame === 1) this.params = resolve(c, this.hour, t);
       this.fields.forEach((field, i) => {
         field.rng = random(root, "nature/" + layers[i]);
       });
 
       this.ages.fill(20);
+      this.tails.fill(0);
+      this.previousTone.fill(0);
       this.freq.fill(0);
     }
     const m = moods[Math.max(0, this.mood)];
@@ -118,7 +124,9 @@ export class Engine {
       approach(env, target, Math.min(1, 512 * 1.2 * dt));
       const n = this.score.tick(this.clock, m, density);
       if (n) {
-        this.slot = (this.slot + 1) % 3;
+        this.slot = (this.slot + 1) % 9;
+        this.tails[this.slot] = this.previousTone[this.slot];
+        this.attackPhase[this.slot] = 0;
         this.strength[this.slot] =
           this.score.accent * (0.83 + 0.17 * this.variation());
         if (this.score.accent === 1) this.beatAge = 0;
@@ -158,15 +166,20 @@ export class Engine {
               (m.color === 3 ? 0.3 : 0.1) *
                 sine(this.phase[j] * 2 + motion * wave)) *
             (j ? 0.09 + 0.12 * density : 0.23);
+        }
+        for (let j = 0; j < 9; j++) {
           const age = (this.ages[j] += dt);
           if (age < 16) {
-            this.phase[j + 6] += dt * this.bells[j];
-            x +=
+            this.attackPhase[j] += dt * this.bells[j];
+            this.previousTone[j] =
+              this.tails[j] * Math.max(0, 1 - age * 120) +
               this.strength[j] *
-              0.46 *
-              (0.32 + env.presence) *
-              (0.72 + 0.56 * env.energy) *
-              strike(m.voice, this.phase[j + 6], age, 0.5 + env.energy);
+                0.46 *
+                (0.32 + env.presence) *
+                (0.72 + 0.56 * env.energy) *
+                strike(m.voice, this.attackPhase[j], age, 0.5 + env.energy) *
+                Math.min(1, (16 - age) * 10);
+            x += this.previousTone[j];
           }
         }
         if (m.pulse && this.beatAge < 1) {

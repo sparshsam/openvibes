@@ -102,12 +102,13 @@ function App() {
       player.send();
     try {
       if (!store.save(localStorage, erase ? null : JSON.stringify(next)))
-        say(
+        return say(
           "Another tab changed your library. Export this tab’s changes and reload before editing further.",
         );
     } catch {
-      say("Could not save on this device. Export a backup in Settings.");
+      return say("Could not save on this device. Export a backup in Settings.");
     }
+    return true;
   }
   function change(p: Partial<Mix>) {
     patch({ current: { ...c, ...p } });
@@ -119,13 +120,14 @@ function App() {
   }
   function load(current: Mix, index = -1) {
     select(index);
+    show("");
+    search("");
     patch({ current });
     navigate(0);
   }
   function save(saved: Mix[], i: number) {
-    patch({ saved, current: saved[i] });
+    if (patch({ saved, current: saved[i] })) say("Saved on this device.");
     select(i);
-    say("Saved on this device.");
   }
   useEffect(() => {
     player.state = initial;
@@ -265,7 +267,7 @@ function App() {
         >
           Discover a blend
         </button>
-        <button onClick={() => search(m.world)}>More in {m.world}</button>
+        <button onClick={() => search(c.world)}>More in {c.world}</button>
       </div>
       <div className="collection">
         {moods.map(
@@ -775,13 +777,7 @@ function App() {
             <button onClick={() => show("")}>Done</button>
           </>
         ) : modal === "Choose a mood" ? (
-          <div
-            onClick={(e) => {
-              if ((e.target as Element).closest("button")) show("");
-            }}
-          >
-            {list}
-          </div>
+          list
         ) : modal === "Save mix" ? (
           <form
             onSubmit={(e) => {

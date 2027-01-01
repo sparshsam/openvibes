@@ -50,3 +50,60 @@ for (const f of [
   assert.ok(sw.includes(JSON.stringify(f)));
 }
 console.log("Built worklet lifecycle and offline inventory passed");
+const listeners = {};
+let core,
+  claimed = false;
+const storage = new Map();
+const cache = {
+  addAll: async (paths) => {
+    core = paths;
+  },
+  match: async (path) => storage.get(path),
+  put: async (path, response) => storage.set(path, response),
+};
+const removed = [];
+runInNewContext(sw, {
+  URL,
+  fetch: async () =>
+    new Response("export {}", {
+      headers: { "Content-Type": "application/javascript" },
+    }),
+  caches: {
+    open: async () => cache,
+    keys: async () => ["other", "openvibes-old"],
+    delete: async (k) => removed.push(k),
+  },
+  self: {
+    location: { origin: "https://example.org" },
+    clients: {
+      claim: async () => {
+        claimed = true;
+      },
+    },
+    addEventListener: (name, callback) => (listeners[name] = callback),
+  },
+});
+let task;
+const event = {
+  waitUntil: (p) => {
+    task = p;
+  },
+};
+listeners.install(event);
+await task;
+assert.ok(
+  !claimed &&
+    core.includes("/assets/" + worker) &&
+    !core.some((f) => f.includes("scenes-")),
+);
+listeners.activate(event);
+await task;
+assert.ok(claimed);
+assert.deepEqual(removed, ["openvibes-old"]);
+listeners.message({ ...event, data: "keep-scenes" });
+await task;
+assert.equal(storage.size, 1);
+assert.ok([...storage.keys()][0].startsWith("/assets/scenes-"));
+console.log(
+  "Offline installation, delayed activation and optional cache passed",
+);
