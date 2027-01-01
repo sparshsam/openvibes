@@ -8,7 +8,7 @@ An offline, local-first instrument for ambient music and nature sounds — gener
 
 [Source code](https://github.com/sparshsam/openvibes) · [Development guide](docs/Development.md) · [Owner checklist](docs/QA.md) · [Release status](docs/Release.md) · [MIT License](LICENSE)
 
-> **Status:** v0.2.0 **development candidate** (Experimental `0.2.0`) — published for review in [pull request #1](https://github.com/sparshsam/openvibes/pull/1), not merged or released. No stable release or public domain is active yet.
+> **Status:** v0.2.0 **development candidate** (Experimental `0.2.0`) — published for review in [pull request #1](https://github.com/sparshsam/openvibes/pull/1), not merged or released. The permanent domain [vibes.kovina.org](https://vibes.kovina.org/) is active and currently serves the unchanged pre-acceptance production build until final owner approval.
 
 <p align="center"><img src="assets/hero/hero-dark.png" alt="OpenVibes Listen view with the Horizon world in dark mode" width="900"></p>
 
@@ -29,7 +29,7 @@ More screenshots live in [`assets/screenshots/`](assets/screenshots/).
 - **Private by construction.** Everything runs locally in your browser. No accounts, analytics, advertising or remote synthesis. Saved mixes stay on your device.
 - **Works offline.** Install as a PWA; the app shell and optional worlds are cached for offline listening.
 - **Accessible controls.** Keyboard operable, visible focus, skip link, reduced-motion support, static and audio-only presentation modes.
-- **System media controls where supported.** Media Session metadata and play/pause/stop/previous/next mood commands on browsers that promote them (desktop, Android). On iOS, WebKit suspends Web Audio in the background and live background playback needs the native path described in [docs/Native-iOS.md](docs/Native-iOS.md).
+- **Background playback & system media controls.** Audio continues when the app is backgrounded or the screen is locked (owner-confirmed on iPhone), with Media Session metadata and play/pause/stop/next/previous mood commands on browsers that promote them (desktop, Android, iOS where track skipping is offered). See [docs/Native-iOS.md](docs/Native-iOS.md) for platform notes.
 
 ## Features
 

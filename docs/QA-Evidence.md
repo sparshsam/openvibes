@@ -56,6 +56,19 @@ Owner feedback from a physical iPhone identified a P1 issue: audio stops when Sa
 - `npm run check` passes with **48/48 tests**, strict TypeScript, Prettier, Oxlint, production build, worklet lifecycle and service-worker simulation. Core shell 160,587 bytes (ceiling 180,000); optional world pack 1,977 bytes (ceiling 30,000). `npm audit` 0 vulnerabilities.
 - Physical iPhone behaviour, system media controls, AirPods/Bluetooth, calls/focus changes, installed PWA and battery remain **unverified** and are listed in [QA-iOS-Playback.md](QA-iOS-Playback.md) for owner acceptance.
 
+## Owner iPhone acceptance and final polish (2027-01-01, later)
+
+**Owner acceptance recorded:** after testing the v0.2.0 preview on a physical iPhone, the owner reported: audio quality, moods, visuals and overall experience are excellent; **background audio playback works perfectly on iPhone**; **system media play/pause works**; previous/next mood via system media controls did not work; effectiveness of some mixer controls was uncertain. This supersedes the earlier assumption that iOS background Web Audio could not work — declaring the Audio Session `playback` category with Media Session integration kept procedural audio running in background on the owner's iPhone.
+
+Fixes in this milestone (no browser automation, screenshots or physical-device testing performed by Claude):
+
+- **System previous/next moods:** adapter now explicitly nulls `seekbackward`/`seekforward`/`seekto` to free iOS transport slots and `refresh()` re-registers metadata, handlers and playback state on playback start (plus a 450 ms settle retry), mood/world change, visibility return and `pageshow` — addressing WebKit clearing Media Session handlers when playback starts/restarts.
+- **Mixer control audit:** rendered every control at low/high and all 14 layers individually through `Engine`. Character controls on Calm: Intensity +10 dB, Complexity −3 dB, Environment −7.9 dB, Warmth −8 dB, Motion +3 dB, Space −10 dB low-vs-high difference (all effective; ≥1% signal energy change). Extended: Presence −18 dB on music-only Calm (inert only where no articulated phrases exist, e.g. Deep Sleep gap 0 — now hinted), Energy +4 dB, Day influence −10.8 dB with Morning, Tempo Still/Fast huge, Worlds/Aurora vs Horizon subtle mix offsets confirmed via resolve, all 14 layers audible alone (Thunder sparse), all-off silent. New `tests/mixer.test.ts` asserts these effects; Mixer/Settings UI now includes short hints explaining each control and "no environmental layer"/"no articulated phrases" contexts.
+- **PWA polish:** offline aliases for `/privacy` and `/terms` in the service worker (served from cached HTML), Apple standalone meta tags, updated accurate iOS guidance in Settings.
+- **Domain:** `vibes.kovina.org` attached and verified; DNS CNAME accepted; Let's Encrypt certificate provisioned; HTTPS 200; HTTP→HTTPS 308; serves unchanged production deployment (`index-BHkODQGP.js`).
+
+Automated verification: `npm run check` passes with **53/53 tests**, strict TypeScript, Prettier, Oxlint, production build, worklet lifecycle, service-worker simulation including offline legal aliases; shell **160,985** / 180,000 gzip bytes; optional pack **1,976** / 30,000; `npm audit` 0 vulnerabilities. GitHub CI and Vercel preview status recorded in PR #1. iPhone previous/next system controls, installed-PWA behaviour and subjective mixer listening remain **pending owner verification**.
+
 ## Not verified here (remains with owner / future work)
 
 - Subjective musical distinctness and preference across all 24 moods; long listening sessions (8 h), fatigue and loop detection.

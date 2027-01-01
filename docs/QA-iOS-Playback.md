@@ -1,15 +1,23 @@
 # Owner iPhone playback acceptance checklist — P1
 
-All items below are **pending owner verification on a physical iPhone**. Automated tests cover the adapter, Media Session registration, state sync, output routing, interruption messages and timer reconciliation, but cannot prove iOS system behaviour. Record iOS version, browser (Safari/Chrome/etc.), Safari tab vs installed home-screen app, connection (speaker/AirPods/Bluetooth), and result for each row.
+All items below are **pending owner verification on the final candidate** (rows remain unchecked for final acceptance). Automated tests cover the adapter, Media Session registration/re-registration, state sync, output routing, interruption messages and timer reconciliation, but cannot prove iOS system behaviour. Record iOS version, browser (Safari/Chrome/etc.), Safari tab vs installed home-screen app, connection (speaker/AirPods/Bluetooth), and result for each row.
+
+## Owner-confirmed observations (2027-01-01 feedback on the v0.2.0 preview)
+
+- Audio quality, moods, visuals and overall experience: **excellent**.
+- **Background audio playback works perfectly on iPhone.**
+- **System media play/pause works.**
+- **Previous/next mood controls through system media controls did not work** in that run. Fix in this candidate: clear `seekbackward`/`seekforward`/`seekto` transport slots and re-register Media Session metadata/handlers/state when playback starts or restarts (plus settle retry), on mood/world change, on visibility return and `pageshow`. Owner re-test requested (IOS-11).
+- Effectiveness of some mixer controls was uncertain. This candidate adds a numerical control/layer audit (see docs/QA-Evidence.md) and visible Mixer hints; subjective listening remains owner-verified.
 
 Use the latest Vercel preview URL from PR #1 (SSO-protected: sign in to Vercel as the owner when prompted) in Safari. For the installed configuration use Settings → Install App, then repeat the same rows in the installed app.
 
-## Expected platform limits (read first)
+## Expected behaviour (read first)
 
-- On iOS, WebKit suspends Web Audio when Safari/tab is backgrounded or the screen locks. The app will show “Paused”/an interruption notice and require Play after returning; it does not auto-resume.
-- Control Centre/lock-screen registration depends on WebKit promoting playback. If nothing appears on iOS even while foregrounded, record it as expected WebKit limitation pending the native path (docs/Native-iOS.md).
-- With Safari 16.4+ the Audio Session API requests the playback category, so audio should keep playing with the Ring/Silent switch on while the app is foregrounded — verify.
-- Installing the home-screen app does **not** currently promise background audio (WebKit #198277); record both configurations separately.
+- Owner-confirmed on iPhone: background audio playback works, and system media play/pause works. The Audio Session `playback` category is declared while playing; keep verifying after any playback changes.
+- System previous/next mood controls depend on iOS exposing track-skip buttons; this candidate frees the transport slots and refreshes registrations. Verify and record whether lock-screen/Control Centre buttons change mood.
+- With Safari 16.4+ the playback audio category should also ignore the Ring/Silent switch in foreground — verify.
+- Record Safari tab and installed home-screen app behaviour separately; do not assume they are identical.
 
 ## A. Safari tab
 
@@ -50,5 +58,5 @@ Repeat IOS-01–IOS-21 after Settings → Install App (or Share → Add to Home 
 
 ## Decision gate
 
-- If IOS-01/IOS-02 pass and IOS-06–IOS-12 are acceptable in Safari, background limitation remains documented; owner decides whether Safari-only foreground use is acceptable for v0.2.0.
-- If reliable background playback is required, authorize the Phase 1 native iOS work in docs/Native-iOS.md. The P1 is not resolved until the owner confirms the required iPhone behaviour.
+- Background playback and system play/pause are owner-confirmed working on iPhone; P1 is resolved for those. Remaining acceptance for this candidate: owner confirms previous/next system controls (IOS-11), mixer listening impressions, and any installed-PWA differences.
+- If a future requirement needs behaviour beyond the confirmed web capabilities, the native contingency in docs/Native-iOS.md remains available but is not required for v0.2.0.

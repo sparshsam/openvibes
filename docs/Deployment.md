@@ -18,7 +18,7 @@ OpenVibes is a static Vite build served from Vercel. No server functions, databa
 | Node runtime          | Vercel project set to 24.x (matches CI and repository docs; verified locally on 24/26)                                                                                                                                                     |
 | Environment variables | None                                                                                                                                                                                                                                       |
 | Deployment protection | Vercel Authentication (SSO), `all_except_custom_domains` — preview and deployment URLs redirect to login; the auto-assigned production alias `openvibes-cyan.vercel.app` is publicly reachable as inherited from the initial direct upload |
-| Intended domain       | `https://vibes.kovina.org` — prepared, NOT activated (see below)                                                                                                                                                                           |
+| Domain                | **`https://vibes.kovina.org` — ACTIVE** (attached 2027-01-01, verified; see below)                                                                                                                                                         |
 
 ## Existing deployments (inherited from Codex direct uploads, 2027-01-01)
 
@@ -54,14 +54,17 @@ Branch and pull-request previews are protected by Vercel Authentication. On an i
 - Alternatively use the Vercel dashboard → Deployments → Instant Rollback.
 - The static artifact can be rebuilt deterministically from the tagged commit after `npm ci && npm run check`.
 
-## Domain preparation — vibes.kovina.org
+## Domain — vibes.kovina.org (active)
 
-Not activated: no custom domain is attached and no DNS record has been created.
+The owner configured Cloudflare DNS (CNAME `vibes` → `cname.vercel-dns.com`, DNS only, TTL Auto). On 2027-01-01 the domain was attached to the existing `openvibes` project and verified true by Vercel.
 
-- Naming follows the Kovina `{shortname}.kovina.org` convention.
-- Vercel project domain to add when authorized: `vibes.kovina.org` (dashboard → Settings → Domains, or `vercel domains add vibes.kovina.org`).
-- DNS record needed at the `kovina.org` zone (Cloudflare):
-  - `CNAME` — name `vibes`, target `cname.vercel-dns.com`, proxied off (DNS-only) recommended while Vercel issues the certificate; or
-  - `A` — name `vibes`, value `76.76.21.21` (Vercel anycast), if a flat record is preferred.
-- Verify with `dig +short vibes.kovina.org` and Vercel's domain verification after adding.
-- Activation requires owner authorization and DNS edit permission; the current Kovina Cloudflare token lacks DNS edit rights.
+| Check         | Result                                                                                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public DNS    | `vibes.kovina.org` → `cname.vercel-dns.com` → Vercel IPs (66.33.60.67, 76.76.21.98)                                                                                                            |
+| Vercel domain | `vibes.kovina.org` on project `prj_vQANa8zYouqKVuPX0ySc51p1v6ZM`, verified true, no redirect                                                                                                   |
+| HTTP          | `http://vibes.kovina.org/` → 308 Permanent Redirect to HTTPS                                                                                                                                   |
+| HTTPS         | `/` 200, HTTP/2, valid certificate (Let's Encrypt, CN vibes.kovina.org, valid 2027-01-01 → 2027-04-01), TLS 1.3, HSTS present                                                                  |
+| Serving       | Existing **production deployment `dpl_BdpGPYfJ9cnZQhxTmqkDJwcT8XtE`** (asset `index-BHkODQGP.js`, unchanged); preview/PR changes are NOT on the domain until an authorized release is promoted |
+| Headers       | CSP, Referrer-Policy, Permissions-Policy, X-Content-Type-Options, Cache-Control no-cache on root                                                                                               |
+
+Do not modify unrelated domains or projects. The domain is exempt from Vercel Authentication (`all_except_custom_domains`), so it is public and currently shows the pre-acceptance production build until owner approval and promotion of the refined candidate.
