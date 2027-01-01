@@ -438,3 +438,95 @@ dialog::backdrop {
 .hidden canvas {
   animation-play-state: paused;
 }
+.world {
+  animation: arrive 1.6s ease-out;
+}
+.world[hidden] {
+  display: none;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world {
+    animation: none;
+  }
+}
+.quiet {
+  height: 24dvh;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px;
+  color: var(--mint);
+}
+.update {
+  position: fixed;
+  bottom: 14px;
+  right: 16px;
+  background: var(--bg);
+  border-radius: 16px;
+  max-width: min(340px, 90vw);
+  z-index: 6;
+  font-size: 13px;
+}
+.update[open] {
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+.immersive {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+}
+.immersive canvas {
+  height: 100%;
+  margin: 0;
+  mask-image: none;
+}
+.immersive .row {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000c;
+  padding: 6px 12px;
+  border-radius: 26px;
+  width: max-content;
+  max-width: 94%;
+  --bg: #000;
+  --mint: #b6f6dc;
+  --muted: #eee;
+  color-scheme: dark;
+}
+.immersive label {
+  border: 0;
+  min-height: 42px;
+}
+.immersive .play {
+  width: 46px;
+  height: 46px;
+}
+.collection:empty::after {
+  content: "No matching moods. Try a different search.";
+  padding: 18px;
+}
+@media (max-width: 940px) {
+  .update {
+    bottom: auto;
+    top: 54px;
+    right: 4px;
+  }
+}

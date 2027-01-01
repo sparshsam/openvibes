@@ -22,19 +22,22 @@ import {
   X,
   Check,
 } from "lucide-react";
-import { Landscape } from "./Landscape";
+import { World } from "./World";
+import { Customize, Choice } from "./Customization";
+import { worlds } from "./environment";
+import { SnapshotStore, discover } from "./session";
 import { Player } from "./player";
 import { moods, controls, layers } from "./score";
 import { defaults, decode, factory, type State, type Mix } from "./data";
 import "./style.css";
-const key = "openvibes",
+const store = new SnapshotStore(),
   player = new Player(import.meta.env.DEV ? "/src/worklet.ts" : url),
   pages = ["Listen", "Explore", "Mixer", "My Mixes", "Settings"],
   icons = [Headphones, Compass, SlidersHorizontal, Library, Settings];
 let initial = defaults,
   warning = "";
 try {
-  const raw = localStorage.getItem(key);
+  const raw = store.read(localStorage);
   if (raw) initial = decode(raw);
 } catch {
   warning =
@@ -77,18 +80,31 @@ function App() {
     [online, network] = useState(navigator.onLine),
     [install, offer] = useState<null | (() => void)>(null),
     [notice, notify] = useState("");
+  const [query, search] = useState(""),
+    [immersive, immerse] = useState(false);
+  const screen = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null),
     main = useRef<HTMLElement>(null),
     last = useRef(0.32);
   const c = s.current,
     m = moods[c.mood];
-  function patch(p: Partial<State>) {
+  function patch(p: Partial<State>, erase = false) {
     const next = { ...s, ...p };
     set(next);
     player.state = next;
-    player.send();
+    if (
+      p.current ||
+      p.volume !== undefined ||
+      p.fade !== undefined ||
+      p.minutes !== undefined ||
+      p.eco !== undefined
+    )
+      player.send();
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      if (!store.save(localStorage, erase ? null : JSON.stringify(next)))
+        say(
+          "Another tab changed your library. Export this tab’s changes and reload before editing further.",
+        );
     } catch {
       say("Could not save on this device. Export a backup in Settings.");
     }
@@ -113,6 +129,18 @@ function App() {
   }
   useEffect(() => {
     player.state = initial;
+    window.addEventListener("storage", (e) => {
+      if (e.key === "openvibes" || e.key === null)
+        say("Library changed in another tab. Reload to use those changes.");
+    });
+    window.setInterval(() => {
+      if (player.active && player.state.current.day === "Local clock")
+        player.send();
+    }, 60000);
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && screen.current?.open)
+        screen.current.close();
+    });
     document.addEventListener("visibilitychange", () =>
       document.body.classList.toggle("hidden", document.hidden),
     );
@@ -137,8 +165,7 @@ function App() {
           .register("/sw.js")
           .then((reg) => {
             const status = () => {
-              if (reg.waiting)
-                notify("Update ready. Close all OpenVibes tabs to apply.");
+              if (reg.waiting) notify("Update available");
               if (reg.installing?.state === "redundant")
                 notify("Offline update failed. Reconnect and reload.");
             };
@@ -218,21 +245,53 @@ function App() {
     </button>
   );
   const list = (
-    <div className="collection">
-      {moods.map((item, i) => (
-        <button key={i} onClick={() => load(factory(i))}>
-          <span
-            className="orb"
-            style={{ filter: "hue-rotate(" + item.hue + "deg)" }}
-          />
-          <span>
-            {item.name}
-            <small>{item.description}</small>
-          </span>
-          {i === c.mood && <Check aria-label="Current mood" />}
+    <>
+      {" "}
+      <label>
+        Find a mood
+        <input
+          type="search"
+          placeholder="Mood, intention or world"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+      </label>
+      <div className="row">
+        <button
+          className="solid"
+          onClick={() =>
+            load(discover(crypto.getRandomValues(new Uint32Array(1))[0]))
+          }
+        >
+          Discover a blend
         </button>
-      ))}
-    </div>
+        <button onClick={() => search(m.world)}>More in {m.world}</button>
+      </div>
+      <div className="collection">
+        {moods.map(
+          (item, i) =>
+            [item.name, item.intent, item.description, item.world, item.voice]
+              .join(" ")
+              .toLowerCase()
+              .includes(query.trim().toLowerCase()) && (
+              <button key={i} onClick={() => load(factory(i))}>
+                <span
+                  className="orb"
+                  style={{ filter: "hue-rotate(" + item.hue + "deg)" }}
+                />
+                <span>
+                  {item.name}
+                  <small>
+                    {item.world} · {item.voice}
+                  </small>
+                  <small>{item.description}</small>
+                </span>
+                {i === c.mood && <Check aria-label="Current mood" />}
+              </button>
+            ),
+        )}
+      </div>
+    </>
   );
   const timers = (
     <>
@@ -275,7 +334,9 @@ function App() {
       className={[
         s.theme,
         dim ? "dim" : "",
-        s.eco || s.motion === "Static" || !playing ? "still" : "",
+        s.eco || s.motion === "Static" || s.display === "Static" || !playing
+          ? "still"
+          : "",
       ].join(" ")}
     >
       <header>
@@ -308,10 +369,10 @@ function App() {
           {dim ? <Sun /> : <Moon />}
         </button>
       </header>
-      {(!online || notice || msg) && (
+      {(!online || (notice && notice !== "Update available") || msg) && (
         <aside role="status">
           {!online && "Offline · "}
-          {notice} {msg}
+          {notice !== "Update available" && notice} {msg}
           {msg && (
             <button aria-label="Dismiss" onClick={() => say("")}>
               <X />
@@ -322,24 +383,28 @@ function App() {
       <main ref={main} tabIndex={-1} className={page ? "panel" : "listen"}>
         {!page ? (
           <>
-            <Landscape hue={m.hue} />
+            {!immersive && (
+              <World state={s} playing={playing} player={player} hue={m.hue} />
+            )}
             <section>
               <button className="eyebrow" onClick={() => show("Choose a mood")}>
-                Mood <ChevronDown />
+                {c.world} · Mood <ChevronDown />
               </button>
               <h1>{c.name}</h1>
               <p>{m.description}</p>
               <div className="transport">
                 <button
                   aria-label="Previous mood"
-                  onClick={() => load(factory((c.mood + 9) % 10))}
+                  onClick={() =>
+                    load(factory((c.mood + moods.length - 1) % moods.length))
+                  }
                 >
                   <ChevronLeft />
                 </button>
                 {toggle}
                 <button
                   aria-label="Next mood"
-                  onClick={() => load(factory((c.mood + 1) % 10))}
+                  onClick={() => load(factory((c.mood + 1) % moods.length))}
                 >
                   <ChevronRight />
                 </button>
@@ -353,6 +418,22 @@ function App() {
                 </button>
               </div>
               <div className="row">
+                <button onClick={() => show("Environment")}>
+                  {c.intent} · {c.tempo}
+                </button>
+                {s.display !== "Audio only" && (
+                  <button
+                    onClick={() => {
+                      immerse(true);
+                      screen.current?.showModal();
+                      void screen.current
+                        ?.requestFullscreen?.()
+                        .catch(() => {});
+                    }}
+                  >
+                    Immerse
+                  </button>
+                )}
                 <small>
                   {playing ? "Playing" : elapsed ? "Paused" : "Ready"} ·{" "}
                   {clock(elapsed)}
@@ -386,6 +467,15 @@ function App() {
                     </button>
                   )}
                 </div>
+                <details>
+                  <summary>World, tempo and time of day</summary>
+                  <Customize
+                    mix={c}
+                    change={change}
+                    display={s.display}
+                    setDisplay={(display) => patch({ display })}
+                  />
+                </details>
                 <h2>Character</h2>
                 {controls.map((name, i) => (
                   <label key={i}>
@@ -595,12 +685,7 @@ function App() {
                     if (confirm("Stop and erase all preferences and mixes?")) {
                       player.reset();
                       select(-1);
-                      patch(defaults);
-                      try {
-                        localStorage.removeItem(key);
-                      } catch {
-                        say("Clear site data in browser settings.");
-                      }
+                      patch(defaults, true);
                     }
                   }}
                 >
@@ -608,7 +693,7 @@ function App() {
                 </button>
                 <h2>OpenVibes by Kovina</h2>
                 <p>
-                  v0.1.0 ·{" "}
+                  v0.2.0 ·{" "}
                   <a href="/licenses.txt" target="_blank" rel="noopener">
                     MIT and third-party licenses
                   </a>
@@ -633,6 +718,41 @@ function App() {
           {timer}
         </footer>
       )}
+      {notice === "Update available" && (
+        <details className="update">
+          <summary>Update available</summary>
+          <p>
+            Close all OpenVibes tabs after listening. Reopen to use the update.
+            Your saved library stays here.
+          </p>
+          <button onClick={() => notify("")}>Later</button>
+        </details>
+      )}
+      <dialog
+        className="immersive"
+        ref={screen}
+        aria-label="Immersive world"
+        onClose={() => {
+          immerse(false);
+          if (document.fullscreenElement) void document.exitFullscreen();
+        }}
+      >
+        {immersive && (
+          <>
+            <World state={s} playing={playing} player={player} hue={m.hue} />
+            <div className="row">
+              <Choice
+                name="World"
+                value={c.world}
+                options={worlds}
+                set={(world) => change({ world })}
+              />
+              {toggle}
+              <button onClick={() => screen.current?.close()}>Exit</button>
+            </div>
+          </>
+        )}
+      </dialog>
       <dialog
         ref={dialog}
         onCancel={() => show("")}
@@ -644,7 +764,17 @@ function App() {
             <X />
           </button>
         </div>
-        {modal === "Choose a mood" ? (
+        {modal === "Environment" ? (
+          <>
+            <Customize
+              mix={c}
+              change={change}
+              display={s.display}
+              setDisplay={(display) => patch({ display })}
+            />
+            <button onClick={() => show("")}>Done</button>
+          </>
+        ) : modal === "Choose a mood" ? (
           <div
             onClick={(e) => {
               if ((e.target as Element).closest("button")) show("");

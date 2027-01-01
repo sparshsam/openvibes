@@ -160,7 +160,7 @@ export class Engine {
             (j ? 0.09 + 0.12 * density : 0.23);
           const age = (this.ages[j] += dt);
           if (age < 16) {
-            const b = this.tone(j + 6, this.bells[j]);
+            this.phase[j + 6] += dt * this.bells[j];
             x +=
               this.strength[j] *
               0.46 *

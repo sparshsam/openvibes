@@ -1,3 +1,4 @@
+import { localHour } from "./session.ts";
 import { defaults } from "./data.ts";
 export class Player {
   moduleUrl: string;
@@ -14,9 +15,22 @@ export class Player {
   update = (playing: boolean, elapsed?: number, error?: string) => {
     void [playing, elapsed, error];
   };
+  summary = { time: 0, harmony: 0 };
+  pending = false;
+  dirty = false;
   send(action = "settings") {
+    if (!this.node) return;
+    if (action === "settings") {
+      if (this.pending) {
+        this.dirty = true;
+        return;
+      }
+      this.pending = true;
+    } else this.pending = false;
+    this.dirty = false;
     this.node?.port.postMessage({
       action,
+      hour: localHour(),
       state: { ...this.state, saved: [] },
       serial: this.serial,
     });
@@ -27,6 +41,7 @@ export class Player {
       navigator.mediaSession.playbackState = this.active ? "playing" : "paused";
   }
   reset(error?: string) {
+    this.summary.time = this.summary.harmony = 0;
     this.serial++;
     this.active = this.stopping = false;
     this.send("dispose");
@@ -73,6 +88,13 @@ export class Player {
         };
         node.port.onmessage = ({ data }) => {
           if (data.serial !== this.serial) return;
+          if (data.ack) {
+            this.pending = false;
+            if (this.dirty) this.send();
+            return;
+          }
+          this.summary.time = data.time ?? 0;
+          this.summary.harmony = data.harmony ?? 0;
           if (data.paused) {
             if (this.stopping || data.ended) return this.reset();
             this.active = false;

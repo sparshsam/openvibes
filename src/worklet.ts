@@ -17,10 +17,11 @@ class Instrument extends AudioWorkletProcessor {
     this.port.onmessage = ({
       data,
     }: {
-      data: { action: string; state: State; serial: number };
+      data: { action: string; hour: number; state: State; serial: number };
     }) => {
       const { action, state, serial } = data;
       this.serial = serial;
+      if (action === "settings") this.port.postMessage({ serial, ack: true });
       if (action === "dispose") {
         this.disposed = true;
         this.engine = undefined;
@@ -41,6 +42,7 @@ class Instrument extends AudioWorkletProcessor {
       }
       if (this.engine) {
         this.engine.state = state;
+        this.engine.hour = data.hour ?? 12;
         if (action === "pause") this.engine.playing = false;
       }
     };
@@ -60,6 +62,8 @@ class Instrument extends AudioWorkletProcessor {
       const ended = !!e.state.minutes && elapsed >= 60 * e.state.minutes;
       this.port.postMessage({
         elapsed,
+        time: e.motionTime,
+        harmony: e.score.step,
         paused: !e.gain,
         ended,
         serial: this.serial,
