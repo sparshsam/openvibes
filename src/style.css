@@ -12,14 +12,14 @@ body {
   margin: 0;
   background: black;
   font:
-    15px/1.5 Inter,
+    0.9375rem/1.5 Inter,
     sans-serif;
 }
 #root > div {
   --bg: #000;
   --ink: #f6faf9;
   --muted: #abb4b4;
-  --line: #303737;
+  --line: #5f6a68;
   --mint: #b6f6dc;
   --accent: #099019;
   color-scheme: dark;
@@ -31,7 +31,7 @@ body {
   --bg: #f8faf7;
   --ink: #10261f;
   --muted: #455e55;
-  --line: #c8d5cf;
+  --line: #7d9389;
   --mint: #155a46;
   color-scheme: light;
 }
@@ -40,7 +40,7 @@ body {
     --bg: #f8faf7;
     --ink: #10261f;
     --muted: #455e55;
-    --line: #c8d5cf;
+    --line: #7d9389;
     --mint: #155a46;
     color-scheme: light;
   }
@@ -81,7 +81,7 @@ header {
   z-index: 1;
 }
 strong {
-  font-size: 21px;
+  font-size: 1.3125rem;
   letter-spacing: -1px;
 }
 strong svg {
@@ -107,7 +107,7 @@ button {
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--muted);
   border-radius: 28px;
@@ -139,8 +139,20 @@ a,
   outline: 3px solid var(--mint);
   outline-offset: 3px;
 }
-main:focus {
-  outline: none;
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: 28px;
+  background: var(--bg);
+  color: var(--mint);
+  box-shadow: 0 0 0 2px var(--mint);
+  transition: top 0.15s ease;
+}
+.skip:focus {
+  top: 12px;
 }
 .listen {
   text-align: center;
@@ -175,7 +187,7 @@ section {
 }
 .eyebrow {
   margin: auto;
-  font-size: 11px;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 2.4px;
   gap: 5px;
@@ -184,7 +196,7 @@ section {
   width: 14px;
 }
 h1 {
-  font-size: clamp(44px, 7dvh, 84px);
+  font-size: clamp(2.75rem, 7dvh, 5.25rem);
   letter-spacing: -0.055em;
   line-height: 1.13;
   font-weight: 500;
@@ -195,6 +207,13 @@ p,
 small {
   color: var(--muted);
   margin: 10px 0;
+}
+.hint {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin: 4px auto 10px;
+  max-width: 34rem;
 }
 .transport {
   gap: 24px;
@@ -258,7 +277,7 @@ input::-moz-range-thumb {
 .pill {
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 0.8125rem;
   padding: 10px 18px;
 }
 .panel,
@@ -268,11 +287,11 @@ dialog {
   padding: 12px 12px 150px;
 }
 .panel h1 {
-  font-size: 42px;
+  font-size: 2.625rem;
   margin-bottom: 32px;
 }
 h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 550;
   letter-spacing: -0.5px;
   margin: 32px 0 12px;
@@ -305,7 +324,7 @@ select {
 .collection button {
   justify-content: flex-start;
   text-align: left;
-  font-size: 17px;
+  font-size: 1.0625rem;
   padding: 16px 10px;
   color: var(--ink);
   border-radius: 14px;
@@ -313,7 +332,7 @@ select {
 }
 .collection small {
   display: block;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 400;
   margin: 4px 0;
 }
@@ -349,7 +368,7 @@ footer .play {
 aside {
   top: 0;
   bottom: auto;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 dialog {
   margin: auto;
@@ -386,7 +405,7 @@ dialog::backdrop {
   }
   nav button {
     flex-direction: column;
-    font-size: 11px;
+    font-size: 0.75rem;
     gap: 4px;
     padding: 6px;
     min-width: 16%;
@@ -437,4 +456,96 @@ dialog::backdrop {
 }
 .hidden canvas {
   animation-play-state: paused;
+}
+.world {
+  animation: arrive 1.6s ease-out;
+}
+.world[hidden] {
+  display: none;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world {
+    animation: none;
+  }
+}
+.quiet {
+  height: 24dvh;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px;
+  color: var(--mint);
+}
+.update {
+  position: fixed;
+  bottom: 14px;
+  right: 16px;
+  background: var(--bg);
+  border-radius: 16px;
+  max-width: min(340px, 90vw);
+  z-index: 6;
+  font-size: 0.8125rem;
+}
+.update[open] {
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+.immersive {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+}
+.immersive canvas {
+  height: 100%;
+  margin: 0;
+  mask-image: none;
+}
+.immersive .row {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000c;
+  padding: 6px 12px;
+  border-radius: 26px;
+  width: max-content;
+  max-width: 94%;
+  --bg: #000;
+  --mint: #b6f6dc;
+  --muted: #eee;
+  color-scheme: dark;
+}
+.immersive label {
+  border: 0;
+  min-height: 44px;
+}
+.immersive .play {
+  width: 46px;
+  height: 46px;
+}
+.collection:empty::after {
+  content: "No matching moods. Try a different search.";
+  padding: 18px;
+}
+@media (max-width: 940px) {
+  .update {
+    bottom: auto;
+    top: 54px;
+    right: 4px;
+  }
 }

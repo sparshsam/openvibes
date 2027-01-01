@@ -1,3 +1,6 @@
+import { plans } from "./arrangements.ts";
+import { random } from "./random.ts";
+export { random } from "./random.ts";
 export const layers = [
   "Music",
   "Drone",
@@ -22,6 +25,9 @@ export const controls = [
   "Motion",
   "Space",
 ];
+const mixolydian = [0, 2, 4, 5, 7, 9, 10],
+  phrygian = [0, 1, 3, 5, 7, 8, 10],
+  pentatonic = [0, 2, 4, 7, 9];
 const major = [0, 2, 4, 5, 7, 9, 11],
   minor = [0, 2, 3, 5, 7, 8, 10],
   dorian = [0, 2, 3, 5, 7, 9, 10],
@@ -40,7 +46,9 @@ function profile(
   hue: number,
 ) {
   return {
-    version: 1 as const,
+    version: 2 as const,
+    id: name.toLowerCase().replaceAll(" ", "-"),
+    ...plans[name],
     name,
     description,
     key,
@@ -101,7 +109,7 @@ export const moods = [
     dorian,
     [0, 0, 3, 0, 4],
     48,
-    0,
+    2,
     0,
     { 0: 0.45, 1: 0.26, 12: 0.4 },
     [0.45, 0.35, 0.55, 0.54, 0.15, 0.22],
@@ -127,7 +135,7 @@ export const moods = [
     major,
     [0, 5, 3, 4],
     19,
-    5,
+    1.5,
     2,
     { 0: 0.6, 2: 0.3, 8: 0.44 },
     [0.55, 0.55, 0.5, 0.75, 0.36, 0.38],
@@ -166,7 +174,7 @@ export const moods = [
     major,
     [0, 3, 4, 5, 3, 4],
     11,
-    2,
+    0.5,
     2,
     { 0: 0.7, 7: 0.37 },
     [0.65, 0.84, 0.44, 0.28, 0.77, 0.46],
@@ -185,21 +193,203 @@ export const moods = [
     [0.44, 0.26, 0.43, 0.76, 0.22, 0.35],
     -55,
   ),
+
+  profile(
+    "Nostalgic",
+    "Electric tines circle a descending seventh.",
+    46,
+    dorian,
+    [0, 6, 3, 5],
+    14,
+    1,
+    0,
+    { 0: 0.73, 8: 0.21 },
+    [0.5, 0.62, 0.4, 0.7, 0.28, 0.48],
+    -125,
+  ),
+  profile(
+    "Hopeful",
+    "Open piano figures climb through northern light.",
+    51,
+    lydian,
+    [0, 4, 5, 1, 3],
+    12,
+    1,
+    2,
+    { 0: 0.78, 6: 0.2 },
+    [0.56, 0.6, 0.36, 0.44, 0.52, 0.66],
+    -10,
+  ),
+  profile(
+    "Curious",
+    "Seven-step plucks slip around the downbeat.",
+    53,
+    mixolydian,
+    [0, 6, 4, 3],
+    9,
+    0.5,
+    2,
+    { 0: 0.8, 5: 0.24 },
+    [0.54, 0.72, 0.36, 0.29, 0.61, 0.29],
+    106,
+  ),
+  profile(
+    "Determined",
+    "Measured bass pulses beneath open fifths.",
+    43,
+    dorian,
+    [0, 3, 6, 0, 4],
+    16,
+    1,
+    0,
+    { 0: 0.8, 10: 0.21 },
+    [0.67, 0.44, 0.28, 0.44, 0.31, 0.18],
+    68,
+  ),
+  profile(
+    "Weightless",
+    "Breath tones drift above slowly suspended ninths.",
+    47,
+    lydian,
+    [0, 2, 1, 4],
+    39,
+    9,
+    3,
+    { 0: 0.66, 4: 0.24 },
+    [0.51, 0.58, 0.47, 0.43, 0.7, 0.98],
+    32,
+  ),
+  profile(
+    "Rainy",
+    "Faint electric keys among drops and distant thunder.",
+    52,
+    minor,
+    [0, 3, 6, 2],
+    21,
+    4,
+    0,
+    { 0: 0.71, 3: 0.31, 9: 0.38 },
+    [0.5, 0.47, 0.51, 0.68, 0.31, 0.54],
+    48,
+  ),
+  profile(
+    "Oceanic",
+    "A choir swells and recedes with the sea.",
+    45,
+    mixolydian,
+    [0, 6, 3, 0],
+    31,
+    11,
+    3,
+    { 0: 0.62, 4: 0.63 },
+    [0.55, 0.5, 0.56, 0.53, 0.63, 0.78],
+    19,
+  ),
+  profile(
+    "Nocturnal",
+    "Low bowls surface in dark suspended chords.",
+    42,
+    phrygian,
+    [0, 1, 0, 3],
+    62,
+    17,
+    1,
+    { 0: 0.5, 13: 0.39 },
+    [0.4, 0.24, 0.46, 0.82, 0.16, 0.7],
+    86,
+  ),
+  profile(
+    "Sunlit",
+    "Skipping strings trace bright syncopations.",
+    54,
+    mixolydian,
+    [0, 3, 6, 4],
+    8,
+    0.5,
+    2,
+    { 0: 0.78, 4: 0.2 },
+    [0.63, 0.71, 0.33, 0.34, 0.52, 0.37],
+    -114,
+  ),
+  profile(
+    "Mysterious",
+    "Glass echoes and half-step shadows.",
+    44,
+    phrygian,
+    [0, 1, 5, 3, 1],
+    24,
+    7,
+    1,
+    { 0: 0.64, 6: 0.32 },
+    [0.52, 0.54, 0.42, 0.54, 0.58, 0.9],
+    97,
+  ),
+  profile(
+    "Majestic",
+    "Long choral arches over a ceremonial pulse.",
+    48,
+    major,
+    [0, 4, 3, 5, 0],
+    23,
+    2,
+    3,
+    { 0: 0.68, 1: 0.28 },
+    [0.62, 0.64, 0.43, 0.52, 0.63, 0.82],
+    -81,
+  ),
+  profile(
+    "Playful",
+    "Pentatonic wooden keys tumble in groups of five.",
+    50,
+    pentatonic,
+    [0, 2, 3, 1],
+    7,
+    0.5,
+    2,
+    { 0: 0.8, 7: 0.22 },
+    [0.61, 0.81, 0.34, 0.28, 0.65, 0.24],
+    127,
+  ),
+  profile(
+    "Grounded",
+    "Bass harmonics settle into a bed of crackles.",
+    41,
+    dorian,
+    [0, 4, 3, 2],
+    34,
+    8,
+    0,
+    { 0: 0.71, 8: 0.4 },
+    [0.55, 0.4, 0.46, 0.75, 0.23, 0.26],
+    -150,
+  ),
+  profile(
+    "Solitary",
+    "Exposed piano notes leave room for the storm.",
+    47,
+    minor,
+    [0, 5, 3, 6, 0],
+    29,
+    6,
+    2,
+    { 0: 0.81, 2: 0.23, 9: 0.33 },
+    [0.52, 0.32, 0.38, 0.49, 0.27, 0.74],
+    54,
+  ),
 ];
 export type Mood = (typeof moods)[number];
-export function random(seed: number) {
-  return () => {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-}
 export const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
 export function chord(m: Mood, d: number) {
-  return [0, 2, 4].map(
-    (i) => m.key + m.scale[(i + d) % 7] + (i + d >= 7 ? 12 : 0),
+  const length = m.scale.length;
+  return m.intervals.map(
+    (i) =>
+      m.key + m.scale[(i + d) % length] + 12 * Math.floor((i + d) / length),
   );
 }
 export class Score {
+  beat = 0;
+  accent = 1;
+  bar = 0;
   next = 0;
   melody = 0;
   step = -1;
@@ -207,7 +397,7 @@ export class Score {
   notes = [48, 55, 62];
   rng;
   constructor(seed: number) {
-    this.rng = random(seed);
+    this.rng = random(seed, "audio.score");
   }
   tick(t: number, m: Mood, density: number) {
     if (t >= this.next) {
@@ -227,14 +417,30 @@ export class Score {
           cost = movement;
           this.notes = triad.slice();
         }
-        triad.push(triad.shift()! + 12);
+        const bottom = triad.shift()!;
+        triad.push(bottom + 12);
+        triad.sort((a, b) => a - b);
       }
-      this.next = t + m.span * (0.75 + 0.55 * this.rng());
+      this.next =
+        t +
+        (m.bpm
+          ? (Math.max(4, Math.round((m.span * m.bpm) / 240) * 4) * 60) / m.bpm
+          : m.span * (0.75 + 0.55 * this.rng()));
       this.phrase = this.rng() < 0.5 ? 0 : 2;
     }
     if (m.gap && t >= this.melody) {
-      this.melody = t + (m.gap * (0.75 + this.rng())) / (0.42 + density);
-      this.phrase = (this.phrase + (this.rng() < 0.75 ? 1 : 2)) % 3;
+      const grid = m.bpm ? 60 / m.bpm : 1;
+      this.melody =
+        (m.bpm ? this.melody : t) +
+        m.gap * grid * (m.bpm ? 1 : (0.75 + this.rng()) / (0.42 + density));
+      if (this.melody <= t) this.melody = t + m.gap * grid;
+      const i = this.beat++ % m.pattern.length;
+      if (i === 0) this.bar++;
+      const digit =
+        m.pattern[this.bar % 4 === 0 ? m.pattern.length - 1 - i : i];
+      this.accent = i === 0 ? 1 : 0.63 + 0.29 * this.rng();
+      if (digit === "." || (i && this.rng() > 0.55 + 0.45 * density)) return 0;
+      this.phrase = i && this.rng() < 0.14 ? this.phrase : Number(digit);
       return this.notes[this.phrase] + 12;
     }
     return 0;

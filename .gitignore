@@ -1,3 +1,7 @@
 node_modules
 dist
 public/licenses.txt
+.vercel
+.env
+.env.*
+!.env.example

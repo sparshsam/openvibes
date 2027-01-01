@@ -40,13 +40,108 @@ assert.equal(
   false,
 );
 const manifest = JSON.parse(read("dist/manifest.webmanifest"));
+assert.equal(manifest.scope, "/");
+assert.equal(manifest.orientation, "any");
+assert.ok(Array.isArray(manifest.categories) && manifest.categories.length);
+assert.ok(
+  manifest.icons.some(
+    (i) => i.sizes === "512x512" && i.purpose === "any maskable",
+  ),
+);
 const sw = read("dist/sw.js", "utf8");
+assert.ok(sw.includes('version="openvibes-v'));
+assert.ok(sw.includes("skip-waiting") && sw.includes("skipWaiting"));
 for (const f of [
   "/index.html",
   "/assets/" + worker,
+  "/favicon.ico",
+  "/favicon-16x16.png",
+  "/favicon-32x32.png",
+  "/apple-touch-icon.png",
+  "/apple-touch-icon-152x152.png",
+  "/mstile-150x150.png",
   ...manifest.icons.map((i) => i.src),
 ]) {
   assert.ok(read("dist" + f).length);
   assert.ok(sw.includes(JSON.stringify(f)));
 }
 console.log("Built worklet lifecycle and offline inventory passed");
+const listeners = {};
+let core,
+  claimed = false,
+  skipped = false;
+const storage = new Map();
+const cache = {
+  addAll: async (paths) => {
+    core = paths;
+  },
+  match: async (path) => storage.get(path),
+  put: async (path, response) => storage.set(path, response),
+};
+const removed = [];
+runInNewContext(sw, {
+  URL,
+  fetch: async () =>
+    new Response("export {}", {
+      headers: { "Content-Type": "application/javascript" },
+    }),
+  caches: {
+    open: async () => cache,
+    keys: async () => ["other", "openvibes-old"],
+    delete: async (k) => removed.push(k),
+  },
+  self: {
+    location: { origin: "https://example.org" },
+    clients: {
+      claim: async () => {
+        claimed = true;
+      },
+    },
+    addEventListener: (name, callback) => (listeners[name] = callback),
+    skipWaiting: async () => {
+      skipped = true;
+    },
+  },
+});
+let task;
+const event = {
+  waitUntil: (p) => {
+    task = p;
+  },
+};
+listeners.install(event);
+await task;
+assert.ok(
+  !claimed &&
+    core.includes("/assets/" + worker) &&
+    !core.some((f) => f.includes("scenes-")),
+);
+listeners.activate(event);
+await task;
+assert.ok(claimed);
+assert.deepEqual(removed, ["openvibes-old"]);
+listeners.message({ ...event, data: "keep-scenes" });
+await task;
+assert.equal(storage.size, 1);
+listeners.message({ data: "skip-waiting" });
+assert.ok(skipped);
+assert.ok([...storage.keys()][0].startsWith("/assets/scenes-"));
+// Offline legal-page aliases are served from the cached HTML files.
+storage.clear();
+storage.set("/privacy.html", new Response("privacy"));
+storage.set("/terms.html", new Response("terms"));
+let responded;
+listeners.fetch({
+  request: { url: "https://example.org/privacy", method: "GET" },
+  respondWith: (promise) => (responded = promise),
+});
+assert.equal(await (await responded).text(), "privacy");
+responded = undefined;
+listeners.fetch({
+  request: { url: "https://example.org/terms", method: "GET" },
+  respondWith: (promise) => (responded = promise),
+});
+assert.equal(await (await responded).text(), "terms");
+console.log(
+  "Offline installation, delayed activation and optional cache passed",
+);

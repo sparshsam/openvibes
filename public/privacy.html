@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#071915" />
+    <meta name="description" content="OpenVibes by Kovina privacy policy." />
+    <title>Privacy — OpenVibes by Kovina</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: #000;
+        color: #f6faf9;
+        font:
+          16px/1.6 Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 4rem;
+      }
+      h1 {
+        font-size: 2rem;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin-top: 2rem;
+      }
+      a {
+        color: #b6f6dc;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+      }
+      .muted {
+        color: #abb4b4;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+        }
+        body {
+          background: #f8faf7;
+          color: #10261f;
+        }
+        a {
+          color: #155a46;
+        }
+        .muted {
+          color: #455e55;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/">← OpenVibes</a>
+      <h1>Privacy policy</h1>
+      <p class="muted">
+        Last updated: 1 January 2027 · Applies to v0.2.0 development candidate
+        and later
+      </p>
+      <h2>The short version</h2>
+      <p>
+        OpenVibes runs entirely in your browser. It has no accounts, no
+        analytics, no telemetry, no advertising and no third-party scripts. It
+        does not send your data anywhere.
+      </p>
+      <h2>What is stored on your device</h2>
+      <ul>
+        <li>
+          <strong>Preferences and saved mixes</strong> — stored in this
+          browser's local storage under the key <code>openvibes</code>,
+          including any mix names you enter. They never leave your device unless
+          you export a backup file yourself.
+        </li>
+        <li>
+          <strong>Offline cache</strong> — cached copies of the application's
+          own files (HTML, scripts, styles, fonts, icons and optional world
+          graphics) kept by the service worker so the app works offline.
+        </li>
+      </ul>
+      <p>
+        You can export, import and erase this data from Settings. "Erase local
+        data" removes preferences and mixes; "Clear offline cache" removes
+        cached files.
+      </p>
+      <h2>What is not collected</h2>
+      <p>
+        No personal information, location, microphone audio, contacts, device
+        identifiers, health data or listening history is collected. Time-of-day
+        adaptation uses your device clock only. Audio and visuals are generated
+        locally by your browser — no samples, streams or external music services
+        are used.
+      </p>
+      <h2>Hosting</h2>
+      <p>
+        The app is served as static files by Vercel. Like any web host, the
+        provider receives ordinary request data (such as IP address, user agent
+        and requested path) to deliver the site and protect it from abuse.
+        OpenVibes adds no tracking beyond that. See
+        <a href="https://vercel.com/legal/privacy-policy" rel="noopener"
+          >Vercel's privacy policy</a
+        >.
+      </p>
+      <h2>Changes and contact</h2>
+      <p>
+        Material changes will update the date above and the project's source
+        history at
+        <a href="https://github.com/sparshsam/openvibes" rel="noopener"
+          >github.com/sparshsam/openvibes</a
+        >. Questions or privacy concerns: open an issue there, or use private
+        vulnerability reporting for security matters.
+      </p>
+    </main>
+  </body>
+</html>

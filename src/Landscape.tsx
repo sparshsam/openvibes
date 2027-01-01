@@ -1,15 +1,22 @@
 import { useEffect, useRef } from "react";
-import { random } from "./score.ts";
-export function Landscape({ hue }: { hue: number }) {
+import { random } from "./random.ts";
+export function Landscape({ hue, seed }: { hue: number; seed: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
     function draw() {
-      const w = (canvas.width = Math.round(canvas.clientWidth * 2)),
-        h = (canvas.height = Math.round(canvas.clientHeight * 2));
+      if (!window.ResizeObserver) return;
+      const scale = Math.min(
+        2,
+        Math.sqrt(
+          1500000 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
+        ),
+      );
+      const w = (canvas.width = Math.round(canvas.clientWidth * scale)),
+        h = (canvas.height = Math.round(canvas.clientHeight * scale));
       if (!w || !h) return;
       const ctx = canvas.getContext("2d")!,
-        rng = random(82),
+        rng = random(seed, "visual.horizon"),
         x = w / 2,
         y = h * 0.44,
         r = Math.min(h * 0.16, w * 0.14);
@@ -96,10 +103,11 @@ export function Landscape({ hue }: { hue: number }) {
       }
       ctx.globalAlpha = 1;
     }
+    if (!window.ResizeObserver || !canvas.getContext("2d")) return;
     const resize = new ResizeObserver(draw);
     resize.observe(canvas);
     return () => resize.disconnect();
-  }, []);
+  }, [seed]);
   return (
     <canvas
       aria-hidden

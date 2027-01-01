@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vibes.kovina.org/sitemap.xml
