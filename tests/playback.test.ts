@@ -472,3 +472,86 @@ test("reconciliation is inert without a configured timer or session", async () =
   assert.equal(player.reconcileTimer(), false);
   player.reset();
 });
+
+test("worklet-ended sleep timer reports the finished notice and resets cleanly", async () => {
+  mockAudio();
+  const { env, ms, audioSession, caps } = mockEnv();
+  const adapter = new PlaybackAdapter(caps, env);
+  const player = new Player("local", adapter);
+  player.state = { ...defaults, minutes: 1, fade: 5 };
+  const updates: unknown[][] = [];
+  player.update = (...args) => updates.push(args);
+  await player.play();
+  assert.equal(player.active, true);
+  assert.equal(ms.playbackState, "playing");
+  player.node!.port.onmessage?.call(
+    player.node!.port,
+    new MessageEvent("message", {
+      data: { paused: true, ended: true, serial: player.serial, elapsed: 60 },
+    }),
+  );
+  assert.equal(player.active, false);
+  assert.equal(player.node, undefined);
+  assert.deepEqual(updates.at(-1), [
+    false,
+    0,
+    undefined,
+    "Sleep timer finished.",
+  ]);
+  assert.equal(ms.playbackState, "none");
+  assert.equal(audioSession.type, "auto");
+});
+
+test("explicit stop suppresses the finished notice if ended arrives", async () => {
+  mockAudio();
+  const { env, caps } = mockEnv();
+  const adapter = new PlaybackAdapter(caps, env);
+  const player = new Player("local", adapter);
+  const updates: unknown[][] = [];
+  player.update = (...args) => updates.push(args);
+  await player.play();
+  player.pause(true);
+  const node = player.node!;
+  node.port.onmessage?.call(
+    node.port,
+    new MessageEvent("message", {
+      data: { paused: true, ended: true, serial: player.serial, elapsed: 60 },
+    }),
+  );
+  assert.equal(player.active, false);
+  assert.equal(player.node, undefined);
+  assert.equal(updates.at(-1)?.[3], undefined);
+});
+
+test("play start immediately re-registers cleared media session state", async () => {
+  mockAudio();
+  const { env, ms, handlers, caps } = mockEnv();
+  const adapter = new PlaybackAdapter(caps, env);
+  adapter.setMetadata({
+    title: "Calm",
+    artist: "OpenVibes",
+    album: "Horizon",
+    artwork: [{ src: "/192.png", sizes: "192x192", type: "image/png" }],
+  });
+  adapter.attachHandlers({
+    play: () => {},
+    pause: () => {},
+    stop: () => {},
+    previous: () => {},
+    next: () => {},
+  });
+  // WebKit clears registrations as a playback session starts.
+  ms.metadata = null;
+  ms.playbackState = "none";
+  handlers.clear();
+  const player = new Player("local", adapter);
+  await player.play();
+  assert.equal(adapter.hasMetadata(), true);
+  assert.equal((ms.metadata as { init: MediaInfo }).init.title, "Calm");
+  assert.equal(ms.playbackState, "playing");
+  for (const action of ["play", "pause", "stop", "previoustrack", "nexttrack"])
+    assert.equal(typeof handlers.get(action), "function");
+  for (const blocked of ["seekbackward", "seekforward", "seekto"])
+    assert.equal(handlers.get(blocked), null);
+  player.reset();
+});
