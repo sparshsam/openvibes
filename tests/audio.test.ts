@@ -123,3 +123,31 @@ test("silence, drone spectrum and smooth layer switching", () => {
   }
   assert.ok(Math.abs(root) > 100 * Math.abs(high));
 });
+test("expanded palette renders safely across sample rates", () => {
+  for (const rate of [16000, 22050, 24000, 44100]) {
+    for (const mood of [1, 8, 13, 21]) {
+      const current = factory(mood);
+      current.enabled.fill(true);
+      current.levels.fill(1);
+      current.shape = [0.8, 0.9, 0.6, 0.2, 0.7, 0.8];
+      const e = new Engine(rate, 5);
+      e.state = { ...defaults, current, volume: 0.8 };
+      let peak = 0,
+        step = 0,
+        prev = 0,
+        dc = 0;
+      const n = Math.floor(rate * 1.5);
+      for (let i = 0; i < n; i++) {
+        e.sample();
+        assert.ok(Number.isFinite(e.left + e.right));
+        peak = Math.max(peak, Math.abs(e.left), Math.abs(e.right));
+        step = Math.max(step, Math.abs(e.left - prev));
+        prev = e.left;
+        dc += e.left;
+      }
+      assert.ok(peak > 0 && peak <= 0.76, `${mood}@${rate} peak ${peak}`);
+      assert.ok(step < 0.3, `${mood}@${rate} step ${step}`);
+      assert.ok(Math.abs(dc / n) < 0.002, `${mood}@${rate} dc ${dc / n}`);
+    }
+  }
+});
