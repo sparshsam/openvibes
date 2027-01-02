@@ -1,0 +1,68 @@
+/*
+  OpenVibes design tokens.
+  Declared once and referenced by name from style.css and experience.css.
+  Colour roles (--bg, --ink, --muted, --line, --mint, --accent) are declared
+  with their theme selectors in style.css so each palette is designed on its
+  own surface, not inverted. Motion values are the canonical Kovina Motion &
+  Interaction defaults (unpublished v1.3.0 draft, EXP-MT2); see docs/Design.md.
+*/
+
+:root {
+  /* Type */
+  --font-ui:
+    Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-caption: 0.75rem;
+  --text-small: 0.8125rem;
+  --text-control: 0.875rem;
+  --text-body: 0.9375rem;
+  --text-title: 1.0625rem;
+  --text-section: 1.25rem;
+  --text-brand: 1.3125rem;
+  --text-panel: 2.625rem;
+
+  /* Spacing (4 px Kovina grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shape */
+  --radius-input: 12px;
+  --radius-item: 14px;
+  --radius-banner: 16px;
+  --radius-dialog: 24px;
+  --radius-pill: 28px;
+
+  /* Touch + focus */
+  --target-min: 44px;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  /*
+    Motion — canonical Kovina Motion & Interaction defaults (EXP-MT2).
+    Category map: instant --motion-instant (50 ms); micro --motion-press
+    (150 ms); standard --motion-fast (180 ms) and --motion-standard (240 ms);
+    spatial --motion-spatial (320 ms); expressive --motion-expressive
+    (500 ms). --motion-error (360 ms) records the EXP-MD3 validation
+    sequence duration. Ambient procedural motion has no duration token
+    (EXP-MT7): the canvas breathe cycle is continuous, pauses when hidden and
+    stops under reduced motion, Static and Low power.
+  */
+  --motion-instant: 50ms;
+  --motion-press: 150ms;
+  --motion-fast: 180ms;
+  --motion-standard: 240ms;
+  --motion-spatial: 320ms;
+  --motion-expressive: 500ms;
+  --motion-error: 360ms;
+
+  --motion-scale-press: 0.97;
+  --motion-scale-enter: 0.97;
+
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-press: ease-out;
+}

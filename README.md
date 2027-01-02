@@ -76,13 +76,13 @@ More screenshots — Explore, My Mixes, Settings, every world, audio-only mode a
 
 ## Features
 
-|                                                                                                                                                                                          |                                                                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Listen** — Mood, play/pause, volume, dim view, sleep timer with fade, immersive fullscreen presentation and audio-only mode.                                                           | **Explore** — Search 24 moods by mood, intention, world or instrument; discover seeded blends; jump to a listening intention.           |
-| **Mixer** — Six character controls (Intensity, Complexity, Environment, Warmth, Motion, Space), 14 sound layers, world, presentation, intention, tempo and local time-of-day adaptation. | **My Mixes** — Save, edit, rename, duplicate and delete up to 100 mixes; export and import backups; migrate v1 libraries on read.       |
-| **Tempo & rhythm** — Still, Slow, Moderate, Fast, Adaptive and Custom (BPM for pulse-based moods, evolution speed for free arrangements).                                                | **Time of day** — Optional local clock or manual Overnight, Dawn, Morning, Afternoon, Evening and Late night modes. No geolocation.     |
-| **System media (where supported)** — Metadata (mood, OpenVibes, world, artwork), play/pause/stop and next/previous mood commands via the Media Session API.                              | **Offline & PWA** — Installable standalone app, versioned cache, explicit “Apply update and reload”, manual cache clearing in Settings. |
-| **Accessibility** — Keyboard operable, skip link, visible focus, reduced-motion and static modes, assertive error announcements, 44 px targets.                                          | **Backup & portability** — Export/import JSON backups; local-only v2 schema with v1 migration; no cloud or account required.            |
+|                                                                                                                                                                                                                    |                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Listen** — Mood, play/pause, volume, dim view, sleep timer with fade, immersive fullscreen presentation and audio-only mode.                                                                                     | **Explore** — Search 24 moods by mood, intention, world or instrument; discover seeded blends; jump to a listening intention.           |
+| **Mixer** — Six character controls (Intensity, Complexity, Environment, Warmth, Motion, Space), 14 sound layers, world, presentation, intention, tempo and local time-of-day adaptation.                           | **My Mixes** — Save, edit, rename, duplicate and delete up to 100 mixes; export and import backups; migrate v1 libraries on read.       |
+| **Tempo & rhythm** — Still, Slow, Moderate, Fast, Adaptive and Custom (BPM for pulse-based moods, evolution speed for free arrangements).                                                                          | **Time of day** — Optional local clock or manual Overnight, Dawn, Morning, Afternoon, Evening and Late night modes. No geolocation.     |
+| **System media (where supported)** — Metadata (mood, OpenVibes, world, artwork), play/pause/stop and next/previous mood commands via the Media Session API.                                                        | **Offline & PWA** — Installable standalone app, versioned cache, explicit “Apply update and reload”, manual cache clearing in Settings. |
+| **Accessibility** — Keyboard operable, skip link, visible focus, reduced-motion and static modes, increased-contrast palettes, assertive error announcements, 44 px targets and safe-area-aware bottom navigation. | **Backup & portability** — Export/import JSON backups; local-only v2 schema with v1 migration; no cloud or account required.            |
 
 ### Procedural audio engine
 
@@ -149,23 +149,32 @@ No runtime backend, database, API keys or environment variables. Build and verif
 
 ---
 
+## Design & standards
+
+- **Design system** — [docs/Design.md](docs/Design.md) records the experience direction, the eight Kovina design disciplines (Form, Motion, Material, Touch, Sound, Presence, Access, Performance), the design tokens in [src/tokens.css](src/tokens.css) and [src/style.css](src/style.css), measured contrast and automated checks.
+- **Navigation** — five destinations with icons and labels: centred top navigation on wide windows and a safe-area-aware fixed bottom navigation on phones and touch tablets, with 44 px targets, visible focus, reduced-motion support and increased-contrast palettes.
+- **Standards basis** — published **Kovina Standards v1.2.0** are applied. The **unpublished** Kovina design and experience draft **v1.3.0** (branch `standards/design-experience-1.3`, commit `1a97d2324915f81f65cb7aee73284e054cbbebf8`; not merged into kovina `main`, not published) is recorded as a design brief at adoption level **L0 — Recorded** in docs/Design.md. No released v1.3.0 compliance is claimed.
+
+---
+
 ## Documentation
 
-| Document                                                                                                     | Purpose                                                                              |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| [Architecture](docs/Architecture.md)                                                                         | System boundaries, playback adapter, session and persistence                         |
-| [Audio](docs/Audio.md)                                                                                       | Arrangement grammar, instruments, nature layers, output chain and playback lifecycle |
-| [Environment Architecture](docs/Environment-Architecture.md)                                                 | Mix state, stable identity, migration, timing/adaptation and determinism             |
-| [Procedural Visuals](docs/Procedural-Visuals.md)                                                             | Canvas environments and rendering constraints                                        |
-| [DATA](docs/DATA.md)                                                                                         | Local storage schema, export/import, retention, deletion and offline cache           |
-| [Development](docs/Development.md)                                                                           | Local setup, verification commands and testing previews                              |
-| [Deployment](docs/Deployment.md)                                                                             | GitHub/Vercel integration, domain, rollback and release workflow                     |
-| [Release](docs/Release.md)                                                                                   | Release record, acceptance, gates and known limitations                              |
-| [QA](docs/QA.md) · [QA Evidence](docs/QA-Evidence.md) · [iPhone Playback Checklist](docs/QA-iOS-Playback.md) | Owner acceptance cases, automated evidence and iOS physical checklist                |
-| [Roadmap](docs/Roadmap.md) · [Vision](docs/Vision.md) · [Research](docs/Research.md)                         | Product direction, future plans and research notes                                   |
-| [Native iOS contingency](docs/Native-iOS.md)                                                                 | Platform research and contingency architecture (not required for v0.2.0)             |
-| [CHANGELOG](CHANGELOG.md)                                                                                    | Release history and changes                                                          |
-| [AGENTS](AGENTS.md) · [CLAUDE](CLAUDE.md)                                                                    | Engineering handover, standards compliance and agent instructions                    |
+| Document                                                                                                     | Purpose                                                                                 |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [Design](docs/Design.md)                                                                                     | Experience direction, design disciplines, tokens, accessibility checks and design brief |
+| [Architecture](docs/Architecture.md)                                                                         | System boundaries, playback adapter, session and persistence                            |
+| [Audio](docs/Audio.md)                                                                                       | Arrangement grammar, instruments, nature layers, output chain and playback lifecycle    |
+| [Environment Architecture](docs/Environment-Architecture.md)                                                 | Mix state, stable identity, migration, timing/adaptation and determinism                |
+| [Procedural Visuals](docs/Procedural-Visuals.md)                                                             | Canvas environments and rendering constraints                                           |
+| [DATA](docs/DATA.md)                                                                                         | Local storage schema, export/import, retention, deletion and offline cache              |
+| [Development](docs/Development.md)                                                                           | Local setup, verification commands and testing previews                                 |
+| [Deployment](docs/Deployment.md)                                                                             | GitHub/Vercel integration, domain, rollback and release workflow                        |
+| [Release](docs/Release.md)                                                                                   | Release record, acceptance, gates and known limitations                                 |
+| [QA](docs/QA.md) · [QA Evidence](docs/QA-Evidence.md) · [iPhone Playback Checklist](docs/QA-iOS-Playback.md) | Owner acceptance cases, automated evidence and iOS physical checklist                   |
+| [Roadmap](docs/Roadmap.md) · [Vision](docs/Vision.md) · [Research](docs/Research.md)                         | Product direction, future plans and research notes                                      |
+| [Native iOS contingency](docs/Native-iOS.md)                                                                 | Platform research and contingency architecture (not required for v0.2.0)                |
+| [CHANGELOG](CHANGELOG.md)                                                                                    | Release history and changes                                                             |
+| [AGENTS](AGENTS.md) · [CLAUDE](CLAUDE.md)                                                                    | Engineering handover, standards compliance and agent instructions                       |
 
 ---
 
@@ -176,14 +185,14 @@ Requirements: **Node.js 24** and **npm 11** (no environment variables required; 
 ```sh
 npm ci
 npm run dev -- --host 127.0.0.1 --strictPort   # http://127.0.0.1:5173/
-npm run check                                   # format, lint, 53 tests, strict TS, build, worklet & SW verification
+npm run check                                   # format, lint, 61 tests (incl. design checks), strict TS, build, worklet & SW verification
 npm audit
 npm run preview -- --host 127.0.0.1 --strictPort # production build at http://127.0.0.1:4173/
 ```
 
 `scripts/build.sh`, `scripts/test.sh` and `scripts/lint.sh` wrap the same checks (`--help` supported). `scripts/generate-icons.js` regenerates every icon from the inline vector mark.
 
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Branch from `main` using `{type}/{description}` (`feat/`, `fix/`, `docs/`, `chore/`), run `npm run check`, and open a pull request using the template. Keep changes local-first: no accounts, telemetry, remote synthesis or unnecessary dependencies. Feature development for v0.2.0 is frozen; maintenance fixes should stay focused and tested.
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Branch from `main` (or from `integration/v0.3.0` for v0.3.0 candidate work) using `{type}/{description}` (`feat/`, `fix/`, `docs/`, `chore/`), run `npm run check`, and open a pull request using the template. Keep changes local-first: no accounts, telemetry, remote synthesis or unnecessary dependencies. v0.2.0 is the latest official release; **v0.3.0 is an integration candidate in progress** and not released, so candidate work stays on its integration branch until separate owner approval.
 
 - **Issues:** https://github.com/sparshsam/openvibes/issues (bug report and feature request templates)
 - **Releases:** https://github.com/sparshsam/openvibes/releases
@@ -200,6 +209,8 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Co
 | v0.1.0     | Dec 2026 | Initial implementation baseline — seeded modal synthesis, environmental layers, local mix library, offline shell (not separately released)                                                                                                                                                                                                                               |
 
 [Full changelog →](CHANGELOG.md)
+
+**v0.3.0 is an integration candidate in progress** on `integration/v0.3.0` — not released, not tagged and not deployed to production. Production remains the v0.2.0 release line until the owner approves a separate release.
 
 ---
 
