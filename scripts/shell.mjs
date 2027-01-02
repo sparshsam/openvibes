@@ -11,7 +11,13 @@ const all = readdirSync("dist", { recursive: true, withFileTypes: true })
       f.isFile() && f.name !== "_headers" && f.name !== "social-preview.png",
   )
   .map((f) => (f.parentPath + "/" + f.name).slice(4));
-const optional = all.filter((f) => f.startsWith("/assets/scenes-"));
+// Optional assets are cached on demand rather than precached with the shell:
+// the procedural world pack (budgeted) and the generated legal notices file
+// (large third-party/GPL text, cached when first opened or retained offline via
+// the keep-scenes action).
+const optional = all.filter(
+  (f) => f.startsWith("/assets/scenes-") || f === "/licenses.txt",
+);
 const files = all.filter((f) => !optional.includes(f));
 const version = JSON.parse(read("package.json", "utf8")).version;
 const font = all.find((f) => f.includes("/inter-") && f.endsWith(".woff2"));
@@ -32,7 +38,7 @@ let size = 0,
 for (const f of optional) {
   const b = read("dist" + f);
   hash.update(f).update(b);
-  extra += gzipSync(b).length;
+  if (f.startsWith("/assets/scenes-")) extra += gzipSync(b).length;
 }
 console.log("Optional world pack gzip bytes", extra);
 if (!extra || extra > 30000)

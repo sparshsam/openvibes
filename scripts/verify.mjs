@@ -107,9 +107,14 @@ const cache = {
 const removed = [];
 runInNewContext(sw, {
   URL,
-  fetch: async () =>
-    new Response("export {}", {
-      headers: { "Content-Type": "application/javascript" },
+  fetch: async (path) =>
+    new Response(path === "/licenses.txt" ? "GPL notices" : "export {}", {
+      headers: {
+        "Content-Type":
+          path === "/licenses.txt"
+            ? "text/plain; charset=utf-8"
+            : "application/javascript",
+      },
     }),
   caches: {
     open: async () => cache,
@@ -140,7 +145,8 @@ await task;
 assert.ok(
   !claimed &&
     core.includes("/assets/" + worker) &&
-    !core.some((f) => f.includes("scenes-")),
+    !core.some((f) => f.includes("scenes-")) &&
+    !core.includes("/licenses.txt"),
 );
 listeners.activate(event);
 await task;
@@ -149,9 +155,10 @@ assert.deepEqual(removed, ["openvibes-old"]);
 listeners.message({ ...event, data: "keep-scenes" });
 await task;
 assert.equal(storage.size, 1);
+assert.equal(storage.has("/licenses.txt"), false);
 listeners.message({ data: "skip-waiting" });
 assert.ok(skipped);
-assert.ok([...storage.keys()][0].startsWith("/assets/scenes-"));
+assert.ok([...storage.keys()].some((k) => k.startsWith("/assets/scenes-")));
 // Offline legal-page aliases are served from the cached HTML files.
 storage.clear();
 storage.set("/privacy.html", new Response("privacy"));
@@ -168,6 +175,14 @@ listeners.fetch({
   respondWith: (promise) => (responded = promise),
 });
 assert.equal(await (await responded).text(), "terms");
+// Legal notices are cached on demand (text/plain) rather than precached.
+storage.clear();
+listeners.fetch({
+  request: { url: "https://example.org/licenses.txt", method: "GET" },
+  respondWith: (promise) => (responded = promise),
+});
+assert.equal(await (await responded).text(), "GPL notices");
+assert.ok(storage.has("/licenses.txt"));
 console.log(
   "Offline installation, delayed activation and optional cache passed",
 );

@@ -229,9 +229,12 @@ export class Engine {
         this.ages[this.slot] = 0;
         this.tints[this.slot] = this.score.beat % 3 === 0 ? 1 : 0;
       }
+      // Gain staging: bass and percussion must remain audible against the
+      // layered pad/lead mix (integration review 2027-01-02 raised the old
+      // 0.095 bass / double-pulse-scaled 0.09 percussion levels, which fell
+      // below the effective-change threshold on soft rhythmic moods).
       const bassId = this.bassId,
-        bassLevel =
-          (bassId === "sub" ? 0.05 : 0.095) * (0.5 + 0.5 * env.energy);
+        bassLevel = (bassId === "sub" ? 0.09 : 0.18) * (0.5 + 0.5 * env.energy);
       if (bassId && this.score.step !== this.lastChord)
         this.hitBass(
           pitches[this.score.notes[0] - 12],
@@ -265,12 +268,11 @@ export class Engine {
               this.percAge[sl] = 0;
               this.percVel[sl] =
                 (step % 8 === 0 ? 1 : 0.72) *
-                (0.55 + 0.45 * m.pulse) *
+                (0.5 + 0.5 * m.pulse) *
                 (0.7 + 0.3 * env.energy) *
-                0.09 *
-                m.pulse *
                 (0.55 + 0.45 * env.energy) *
-                (0.65 + 0.35 * density);
+                (0.65 + 0.35 * density) *
+                0.5;
               this.percSeed[sl] =
                 (Math.imul(step + 1, 2654435761) ^ (this.seed + c.seed)) | 0;
             }

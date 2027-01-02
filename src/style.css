@@ -216,9 +216,12 @@ a,
 }
 .skip {
   position: fixed;
-  left: 12px;
+  left: calc(var(--space-3) + env(safe-area-inset-left));
   top: calc(-80px - env(safe-area-inset-top));
   z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
   padding: 10px 16px;
   border-radius: var(--radius-pill);
   background: var(--bg);
@@ -314,6 +317,9 @@ button.play:active,
 button.solid:active {
   color: var(--bg);
   background: var(--mint);
+  /* Colour/brightness feedback remains when scale is suppressed (.still or
+     reduced motion). */
+  filter: brightness(0.88);
 }
 @media (hover: hover) {
   .play:hover,
@@ -408,7 +414,7 @@ select {
 .collection {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(302px, 100%), 1fr));
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 .collection button {
   justify-content: flex-start;
@@ -571,7 +577,7 @@ dialog:not(.immersive)[open] {
     display: none;
   }
   .row {
-    gap: var(--space-1);
+    gap: var(--space-3);
   }
   .pill {
     padding: 9px 12px;

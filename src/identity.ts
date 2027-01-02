@@ -1,4 +1,5 @@
 import { moods, layers, type Mood } from "./score.ts";
+import { paletteAt } from "./dsp-arrangements.ts";
 
 // Additive, pure mood identity layer for discovery, related-mood pairing and
 // UI copy. Curated metadata (personality, tags, contexts, time affinity,
@@ -322,7 +323,7 @@ const curated: Curation[] = [
 
 const curatedById = new Map(curated.map((item) => [item.id, item]));
 
-function build(mood: Mood, curated: Curation): MoodIdentity {
+function build(mood: Mood, curated: Curation, index: number): MoodIdentity {
   const active = mood.levels
     .map((level, i) =>
       i >= 2 && level > 0 ? `${layers[i].toLowerCase()} ${level}` : "",
@@ -338,13 +339,17 @@ function build(mood: Mood, curated: Curation): MoodIdentity {
   const chordName = CHORD_NAMES[chords] ?? `intervals ${chords}`;
   const worldName = mood.world.toLowerCase();
   const world = WORLD_DESCRIPTIONS[mood.world] ?? `${worldName} world`;
-  const pulse =
-    mood.pulse > 0
-      ? `soft pulse ${mood.pulse}, no percussion`
-      : "no pulse, no percussion";
+  // Grounded in the live v0.3.0 instrument palette: rhythmic moods carry a
+  // bass and percussion kit; quiet and restorative moods carry neither.
+  const palette = paletteAt(index);
+  const pulse = mood.pulse > 0 ? `soft pulse ${mood.pulse}` : "no pulse";
+  const low = palette?.bass ? `bass ${palette.bass}` : "no bass";
+  const drums = palette?.perc
+    ? `percussion ${palette.perc.kit.join("/")} pattern ${palette.perc.pattern}`
+    : "no percussion";
   const rhythm = mood.gap
-    ? `${pulse}; motif ${mood.pattern}, gap ${mood.gap} s`
-    : `${pulse}; phrase-less, pattern ${mood.pattern} silent`;
+    ? `${pulse}, ${low}, ${drums}; motif ${mood.pattern}, gap ${mood.gap} s`
+    : `${pulse}, ${low}, ${drums}; phrase-less, pattern ${mood.pattern} silent`;
   const arc = mood.gap
     ? `${curated.arc}; ${mood.pattern} motif on ${mood.route.length}-chord route; seeded skips, holds and fourth-bar reversal`
     : `${curated.arc}; ${mood.route.length}-chord route with seeded skips and phrase-less pattern ${mood.pattern}`;
@@ -373,15 +378,29 @@ function build(mood: Mood, curated: Curation): MoodIdentity {
 }
 
 export const identities: Record<string, MoodIdentity> = Object.fromEntries(
-  moods.map((mood) => {
+  moods.map((mood, index) => {
     const item = curatedById.get(mood.id);
     if (!item) throw new Error("Missing mood identity: " + mood.id);
-    return [mood.id, build(mood, item)];
+    return [mood.id, build(mood, item, index)];
   }),
 );
 
 export function identityFor(moodId: string): MoodIdentity | undefined {
   return Object.hasOwn(identities, moodId) ? identities[moodId] : undefined;
+}
+
+// Negative absence clauses ("no bass", "no percussion", "no pulse",
+// "no drone", "no nature layer") are omitted from search text so queries such
+// as "bass" or "percussion" match only the moods that actually use them.
+const ABSENCE = /\bno (?:bass|percussion|pulse|drone|nature layer)\b/g;
+function searchable(value: string) {
+  return value
+    .replace(ABSENCE, "")
+    .replace(/(?:,\s*)+/g, ", ")
+    .replace(/\s*,\s*;/g, ";")
+    .replace(/^[\s,;]+|[\s,;]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function searchText(moodId: string): string {
@@ -394,14 +413,14 @@ export function searchText(moodId: string): string {
     ...identity.tags,
     ...identity.contexts,
     ...identity.timeAffinity,
-    direction.ensemble,
-    direction.harmony,
-    direction.rhythm,
-    direction.tempo,
-    direction.dynamics,
-    direction.texture,
-    direction.arc,
-    direction.visual,
+    searchable(direction.ensemble),
+    searchable(direction.harmony),
+    searchable(direction.rhythm),
+    searchable(direction.tempo),
+    searchable(direction.dynamics),
+    searchable(direction.texture),
+    searchable(direction.arc),
+    searchable(direction.visual),
   ]
     .join(" ")
     .toLowerCase();

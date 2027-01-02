@@ -5,6 +5,7 @@ import { moods, layers, controls } from "../src/score.ts";
 import { worlds } from "../src/environment.ts";
 import { defaults, decode, factory, mix } from "../src/data.ts";
 import { identities, identityFor, searchText } from "../src/identity.ts";
+import { paletteFor } from "../src/dsp-arrangements.ts";
 import {
   journeys,
   journeyById,
@@ -395,7 +396,20 @@ test("identity metadata validates schema, copy rules and reciprocal related grap
         `${mood.route.length}-chord route [${mood.route.join(",")}]`,
       ),
     );
-    assert.ok(dir.rhythm.includes("no percussion"));
+    // Rhythm text reflects the live v0.3.0 palette: bass and percussion only
+    // on rhythmic moods; quiet and restorative moods remain percussion-free.
+    const palette = paletteFor(id);
+    if (palette?.perc) {
+      assert.ok(
+        dir.rhythm.includes(`percussion ${palette.perc.kit.join("/")}`),
+      );
+      assert.equal(dir.rhythm.includes("no percussion"), false);
+    } else {
+      assert.ok(dir.rhythm.includes("no percussion"));
+    }
+    assert.ok(
+      dir.rhythm.includes(palette?.bass ? `bass ${palette.bass}` : "no bass"),
+    );
     if (mood.pulse > 0) assert.ok(dir.rhythm.includes("pulse " + mood.pulse));
     else assert.ok(dir.rhythm.includes("no pulse"));
     if (mood.gap > 0) {
@@ -451,12 +465,45 @@ test("identity metadata validates schema, copy rules and reciprocal related grap
     assert.equal(search, search.toLowerCase());
     assert.ok(ASCII.test(search));
     assert.doesNotMatch(search, HEALTH_CLAIM);
-    for (const value of text) assert.ok(search.includes(value.toLowerCase()));
+    for (const value of [
+      id,
+      ...identity.personality,
+      ...identity.tags,
+      ...identity.contexts,
+      ...identity.timeAffinity,
+    ])
+      assert.ok(search.includes(value.toLowerCase()));
+    for (const axis of AXES) {
+      const positive = identity.direction[axis]
+        .replace(/\bno (?:bass|percussion|pulse|drone|nature layer)\b/g, "")
+        .replace(/(?:,\s*)+/g, ", ")
+        .replace(/\s*,\s*;/g, ";")
+        .replace(/^[\s,;]+|[\s,;]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+      if (positive)
+        assert.ok(search.includes(positive), `${id} ${axis} search text`);
+    }
+    // Absence clauses are omitted so queries match only moods that use them.
+    assert.doesNotMatch(
+      search,
+      /\bno (?:bass|percussion|pulse|drone|nature layer)\b/,
+    );
     assert.equal(seenSearch.has(search), false);
     seenSearch.add(search);
   }
   assert.equal(seenSearch.size, 24);
   assert.equal(seenDirection.visual.size, 24);
+  for (const word of ["bass", "percussion", "drone", "pulse"])
+    assert.equal(
+      new RegExp("\\b" + word + "\\b").test(searchText("calm")),
+      false,
+      `calm search should not match ${word}`,
+    );
+  for (const word of ["bass", "percussion", "pulse"])
+    assert.ok(searchText("energize").includes(word), word);
+  assert.ok(searchText("grounded").includes("bass"));
 });
 
 test("curated journeys validate structure, bounds, coverage and lookups", () => {
@@ -793,7 +840,7 @@ test("identity, journey and compare modules stay pure and Node-importable", () =
       assert.doesNotMatch(code, pattern, `${file.pathname} must stay pure`);
     const imports = [...raw.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]);
     for (const specifier of imports)
-      assert.match(specifier, /^\.\/[a-z]+\.ts$/, `${file.pathname} import`);
+      assert.match(specifier, /^\.\/[a-z-]+\.ts$/, `${file.pathname} import`);
   }
   // Data helpers are usable directly in Node without a browser environment.
   assert.equal(typeof identityFor("calm"), "object");

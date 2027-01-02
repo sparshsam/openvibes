@@ -30,11 +30,15 @@ import { Player } from "./player";
 import { moods, controls, layers } from "./score";
 import { defaults, decode, factory, type State, type Mix } from "./data";
 import {
+  elapsedDelta,
   installGuidance,
   matches,
   themeColor,
   updateNeedsConfirm,
 } from "./experience";
+import { identityFor, searchText } from "./identity";
+import { paletteFor } from "./dsp-arrangements";
+import { journeys, journeyDuration, journeyPosition } from "./journeys";
 import "./style.css";
 import "./experience.css";
 const store = new SnapshotStore(),
@@ -93,7 +97,12 @@ function App() {
     [notice, notify] = useState(""),
     [switching, suppress] = useState(false);
   const [query, search] = useState(""),
-    [immersive, immerse] = useState(false);
+    [immersive, immerse] = useState(false),
+    [journey, setJourney] = useState<{
+      id: string;
+      seconds: number;
+      last: number;
+    } | null>(null);
   const caps = player.adapter.caps;
   const guidance = installGuidance({
     standalone: caps.standalone,
@@ -108,7 +117,8 @@ function App() {
     last = useRef(0.32),
     regWait = useRef<ServiceWorkerRegistration | null>(null);
   const c = s.current,
-    m = moods[c.mood];
+    m = moods[c.mood],
+    palette = paletteFor(m.id);
   function patch(p: Partial<State>, erase = false) {
     const next = { ...s, ...p };
     set(next);
@@ -149,10 +159,21 @@ function App() {
     requestAnimationFrame(() => main.current?.focus());
   }
   function load(current: Mix, index = -1) {
+    setJourney(null);
     select(index);
     show("");
     search("");
     patch({ current });
+    navigate(0);
+  }
+  function startJourney(item: (typeof journeys)[number]) {
+    const index = moods.findIndex((x) => x.id === item.segments[0]?.mood);
+    if (index < 0) return;
+    select(-1);
+    show("");
+    search("");
+    patch({ current: factory(index) });
+    setJourney({ id: item.id, seconds: 0, last: elapsed });
     navigate(0);
   }
   function save(saved: Mix[], i: number) {
@@ -301,6 +322,32 @@ function App() {
     if (modal && !el.open) el.showModal();
     else if (!modal && el.open) el.close();
   }, [modal]);
+  const activeJourney = journey
+    ? journeys.find((j) => j.id === journey.id)
+    : undefined;
+  const journeyState =
+    activeJourney && journey
+      ? journeyPosition(activeJourney, journey.seconds / 60)
+      : undefined;
+  useEffect(() => {
+    if (!journey || !activeJourney) return;
+    const { delta, last } = elapsedDelta(journey.last, elapsed);
+    const seconds = journey.seconds + delta;
+    const position = journeyPosition(activeJourney, seconds / 60);
+    if (position.finished) {
+      if (delta > 0) {
+        setJourney(null);
+        say("Journey complete.");
+      }
+      return;
+    }
+    if (position.moodIndex >= 0 && position.moodIndex !== c.mood) {
+      select(-1);
+      patch({ current: factory(position.moodIndex) });
+    }
+    if (delta > 0 || last !== journey.last)
+      setJourney({ ...journey, seconds, last });
+  }, [elapsed, journey, activeJourney]);
   const volume = (
     <div className="volume">
       <button
@@ -349,7 +396,7 @@ function App() {
         Find a mood
         <input
           type="search"
-          placeholder="Mood, intention or world"
+          placeholder="Mood, intention, world or feeling"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -365,6 +412,19 @@ function App() {
         </button>
         <button onClick={() => search(c.world)}>More in {c.world}</button>
       </div>
+      {(identityFor(c.id)?.related.length ?? 0) > 0 && (
+        <div className="row related">
+          <small>Related to {c.name}:</small>
+          {(identityFor(c.id)?.related ?? []).map((id) => {
+            const index = moods.findIndex((x) => x.id === id);
+            return index >= 0 ? (
+              <button key={id} onClick={() => load(factory(index))}>
+                {moods[index].name}
+              </button>
+            ) : null;
+          })}
+        </div>
+      )}
       <div className="collection">
         {moods.map(
           (item, i) =>
@@ -374,6 +434,7 @@ function App() {
               item.description,
               item.world,
               item.voice,
+              searchText(item.id),
             ]) && (
               <button
                 key={i}
@@ -390,6 +451,7 @@ function App() {
                     {item.world} · {item.voice}
                   </small>
                   <small>{item.description}</small>
+                  <small>{identityFor(item.id)?.personality.join(" · ")}</small>
                 </span>
                 {i === c.mood && <Check aria-label="Current mood" />}
               </button>
@@ -516,6 +578,23 @@ function App() {
               </button>
               <h1>{c.name}</h1>
               <p>{m.description}</p>
+              {activeJourney && journeyState && (
+                <div className="journey-active">
+                  <small>
+                    Journey · {activeJourney.name} · {journeyState.index + 1}/
+                    {activeJourney.segments.length} ·{" "}
+                    {Math.ceil(journeyState.remainingMinutes)} min left
+                  </small>
+                  <progress
+                    max="1"
+                    value={journeyState.progress}
+                    aria-label={`${activeJourney.name} journey progress`}
+                  />
+                  <button className="pill" onClick={() => setJourney(null)}>
+                    End journey
+                  </button>
+                </div>
+              )}
               <div className="transport">
                 <button
                   aria-label="Previous mood"
@@ -569,7 +648,43 @@ function App() {
         ) : (
           <>
             <h1>{pages[page]}</h1>
-            {page === 1 && list}
+            {page === 1 && (
+              <>
+                {list}
+                <h2>Journeys</h2>
+                <p className="hint">
+                  Curated runs of moods that advance in rendered listening time.
+                  Start one, then press Play. Journeys are not saved.
+                </p>
+                <div className="journeys">
+                  {journeys.map((item) => (
+                    <article key={item.id}>
+                      <b>{item.name}</b>
+                      <small>
+                        {journeyDuration(item)} min ·{" "}
+                        {item.segments
+                          .map(
+                            (segment) =>
+                              moods.find((x) => x.id === segment.mood)?.name ??
+                              segment.mood,
+                          )
+                          .join(" → ")}
+                      </small>
+                      <p>{item.description}</p>
+                      <button
+                        className="pill"
+                        aria-label={`${journey?.id === item.id ? "Restart" : "Start"} journey ${item.name}`}
+                        onClick={() => startJourney(item)}
+                      >
+                        {journey?.id === item.id
+                          ? "Restart journey"
+                          : "Start journey"}
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
             {page === 2 && (
               <>
                 <div className="row">
@@ -602,16 +717,22 @@ function App() {
                 </details>
                 <h2>Character</h2>
                 <p className="hint">
-                  Intensity scales level, Complexity shapes phrase density and
-                  harmonics, Warmth darkens the tone, Motion deepens drift and
-                  stereo movement, Space adds echo, and Environment balances
-                  enabled nature and noise layers. Changes glide into the audio
-                  rather than jumping.
+                  Intensity scales level, Complexity shapes phrase density,
+                  harmonics and pad or percussion weight, Warmth filters
+                  brightness, Motion deepens drift and stereo movement, Space
+                  adds echo and reverb, and Environment balances enabled nature
+                  and noise layers. Changes glide into the audio rather than
+                  jumping.
                 </p>
                 <small className="hint">
-                  {m.voice} voice
+                  {m.voice} lead
+                  {palette?.color ? ` · ${palette.color} color` : ""}
+                  {palette?.pad ? ` · ${palette.pad} pad` : ""}
+                  {palette?.bass ? ` · ${palette.bass} bass` : ""}
+                  {palette?.perc
+                    ? ` · ${palette.perc.kit.length} percussion voices`
+                    : ""}
                   {m.bpm ? ` · ${m.bpm} BPM pulse` : ""}
-                  {m.pulse ? " · percussion accents" : ""}
                   {m.gap
                     ? " · articulated phrases"
                     : " · no articulated phrases"}
@@ -892,6 +1013,7 @@ function App() {
                         ) {
                           player.reset();
                           select(-1);
+                          setJourney(null);
                           if (patch(data)) say("Backup restored.");
                         }
                       } catch {
@@ -905,6 +1027,7 @@ function App() {
                     if (confirm("Stop and erase all preferences and mixes?")) {
                       player.reset();
                       select(-1);
+                      setJourney(null);
                       if (patch(defaults, true)) say("Local data erased.");
                     }
                   }}
@@ -946,7 +1069,7 @@ function App() {
                 )}
                 <h2>OpenVibes by Kovina</h2>
                 <p>
-                  v0.2.0 ·{" "}
+                  v0.3.0 candidate ·{" "}
                   <a href="/licenses.txt" target="_blank" rel="noopener">
                     GPL-3.0-only and third-party licenses
                   </a>
@@ -1046,24 +1169,16 @@ function App() {
               />
               <button
                 aria-label="Previous mood"
-                onClick={() => {
-                  select(-1);
-                  patch({
-                    current: factory(
-                      (c.mood + moods.length - 1) % moods.length,
-                    ),
-                  });
-                }}
+                onClick={() =>
+                  load(factory((c.mood + moods.length - 1) % moods.length))
+                }
               >
                 <ChevronLeft />
               </button>
               {toggle}
               <button
                 aria-label="Next mood"
-                onClick={() => {
-                  select(-1);
-                  patch({ current: factory((c.mood + 1) % moods.length) });
-                }}
+                onClick={() => load(factory((c.mood + 1) % moods.length))}
               >
                 <ChevronRight />
               </button>

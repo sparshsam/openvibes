@@ -391,7 +391,7 @@ test("colour palettes meet WCAG contrast in every theme", () => {
   );
 });
 
-test("docs/Design.md records the unpublished design brief accurately", () => {
+test("docs/Design.md records published Kovina v1.3.0 alignment accurately", () => {
   const design = read("docs/Design.md");
   for (const required of [
     "## Experience direction",
@@ -399,16 +399,17 @@ test("docs/Design.md records the unpublished design brief accurately", () => {
     "## Design tokens",
     "## Access",
     "## Measurable checks",
-    "## Unpublished Kovina design brief",
+    "## Published Kovina v1.3.0 alignment",
+    "released",
+    "2027-01-02",
     "standards/design-experience-1.3",
     "1a97d2324915f81f65cb7aee73284e054cbbebf8",
-    "unpublished",
-    "not merged",
-    "not published",
     "Adoption level: L0 — Recorded",
-    "No released v1.3.0 compliance is claimed",
+    ".kovina/experience.json",
+    "L1 (Accepted) and L2 (Exemplary) are not claimed",
   ])
     assert.ok(design.includes(required), `Design.md missing: ${required}`);
+  assert.equal(design.includes("unpublished draft"), false);
   for (const discipline of [
     "Form",
     "Motion",
@@ -445,13 +446,33 @@ test("AGENTS.md and CLAUDE.md are byte-identical and link the design record", ()
       text.includes("docs/Design.md"),
       `${name} lacks docs/Design.md link`,
     );
-  for (const phrase of ["v0.3.0", "unpublished", "not published", "L0"])
+  for (const phrase of ["v0.3.0", "1.3.0", "published", "L0"])
     assert.ok(agents.includes(phrase), `AGENTS.md lacks: ${phrase}`);
   assert.ok(
     readme.includes("not released"),
     "README must say v0.3.0 is not released",
   );
   assert.ok(contributing.includes("not released"));
+  const record = JSON.parse(read(".kovina/experience.json"));
+  assert.equal(record.schema, "kovina.experience/1");
+  assert.equal(record.archetype, "installed-pwa");
+  assert.equal(record.standards_version, "1.3.0");
+  assert.equal(record.level, null);
+  assert.equal(record.inspected, null);
+  assert.equal(record.motion.tokens, "declared");
+  assert.equal(record.motion.set, "canonical");
+  assert.equal(typeof record.sound, "string");
+  assert.deepEqual(
+    Object.keys(record.criteria),
+    Array.from({ length: 22 }, (_, i) => "EXP-A" + (i + 1)),
+  );
+  for (const [id, entry] of Object.entries<any>(record.criteria)) {
+    assert.equal(entry.result, "unavailable", id);
+    assert.ok(entry.tier >= 2 && entry.tier <= 4, id);
+    assert.ok(entry.procedure.length > 10, id);
+  }
+  assert.deepEqual(record.exceptions, []);
+  assert.equal(record.direction, "docs/experience/direction.md");
 });
 
 test("documentation links and heading anchors resolve", () => {
@@ -471,6 +492,9 @@ test("documentation links and heading anchors resolve", () => {
     "AGENTS.md",
     "CONTRIBUTING.md",
     "docs/Design.md",
+    "docs/experience/direction.md",
+    "docs/Integration-v0.3.0.md",
+    "docs/Contracts-v0.3.0.md",
   ]) {
     const source = read(file);
     for (const match of source.matchAll(

@@ -4,7 +4,7 @@
   Colour roles (--bg, --ink, --muted, --line, --mint, --accent) are declared
   with their theme selectors in style.css so each palette is designed on its
   own surface, not inverted. Motion values are the canonical Kovina Motion &
-  Interaction defaults (unpublished v1.3.0 draft, EXP-MT2); see docs/Design.md.
+  Interaction defaults (published Kovina Standards v1.3.0, EXP-MT2); see docs/Design.md.
 */
 
 :root {

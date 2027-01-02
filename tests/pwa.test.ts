@@ -157,7 +157,7 @@ test("service worker installs core, keeps optional worlds and updates explicitly
     "/privacy.html",
     "/terms.html",
   ];
-  const optional = ["/assets/scenes-abc.js"];
+  const optional = ["/assets/scenes-abc.js", "/licenses.txt"];
   const script =
     'const version="openvibes-v0.2.0-test",files=' +
     JSON.stringify(core) +
@@ -197,10 +197,14 @@ test("service worker installs core, keeps optional worlds and updates explicitly
     });
   runInNewContext(script, {
     URL,
-    fetch: async () => {
+    fetch: async (path: string) => {
       fetchCalls++;
       if (rejectFetch) throw new Error("offline");
-      return nextResponse();
+      return path === "/licenses.txt"
+        ? new Response("GPL notices", {
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          })
+        : nextResponse();
     },
     Response,
     Headers,
@@ -312,11 +316,19 @@ test("service worker installs core, keeps optional worlds and updates explicitly
   assert.equal(storage.has(scene), false);
   failPut = null;
 
-  // keep-scenes prewarms optional worlds and tolerates failed fetches.
+  // Legal notices are on-demand optional assets: cached when opened online.
+  const notices = dispatchFetch("/licenses.txt");
+  assert.ok(notices);
+  assert.equal(await (await notices).text(), "GPL notices");
+  assert.ok(storage.has("/licenses.txt"));
+
+  // keep-scenes prewarms optional worlds only (legal notices stay strictly
+  // on-demand) and tolerates failed fetches.
   storage.clear();
   listeners.message({ data: "keep-scenes", waitUntil: event.waitUntil });
   await task;
   assert.ok(storage.has(scene));
+  assert.equal(storage.has("/licenses.txt"), false);
   storage.delete(scene);
   rejectFetch = true;
   const failed = dispatchFetch(scene);
@@ -383,11 +395,12 @@ test("offline static pages exist and are self-contained", () => {
 });
 
 test("experience CSS uses safe areas and existing tokens without third-party assets", () => {
+  const shell = file("src/style.css") + file("src/experience.css");
+  assert.ok(shell.includes("env(safe-area-inset-top)"));
+  assert.ok(shell.includes("env(safe-area-inset-bottom)"));
+  assert.ok(shell.includes("env(safe-area-inset-left)"));
+  assert.ok(shell.includes("env(safe-area-inset-right)"));
   const css = file("src/experience.css");
-  assert.ok(css.includes("env(safe-area-inset-top)"));
-  assert.ok(css.includes("env(safe-area-inset-bottom)"));
-  assert.ok(css.includes("env(safe-area-inset-left)"));
-  assert.ok(css.includes("env(safe-area-inset-right)"));
   assert.equal(/@import|https?:\/\//.test(css), false);
   assert.equal(/--(?:bg|ink|muted|line|mint|accent)\s*:/.test(css), false);
   assert.equal(/outline\s*:\s*none/.test(css), false);

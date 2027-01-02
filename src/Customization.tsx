@@ -119,8 +119,9 @@ export function Customize({
         ),
       )}
       <small className="hint">
-        Energy shapes density, movement, strike strength and Adaptive tempo.
-        Instrument presence weights articulated phrases.
+        Energy shapes density, movement, strike strength, pad, bass and
+        percussion weight and Adaptive tempo. Instrument presence weights
+        articulated phrases.
         {!m.gap
           ? " This mood has no articulated phrases, so presence is inaudible here."
           : ""}
