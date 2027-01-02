@@ -787,7 +787,7 @@ function App() {
                 <p>
                   v0.2.0 ·{" "}
                   <a href="/licenses.txt" target="_blank" rel="noopener">
-                    MIT and third-party licenses
+                    GPL-3.0-only and third-party licenses
                   </a>
                 </p>
                 <p>
