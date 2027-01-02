@@ -272,13 +272,16 @@ Not to be performed during this phase. After the owner explicitly approves relea
 
 ## 11. Owner acceptance checklist (candidate preview)
 
-The preview URL is supplied by Agent 6 in the checkpoint report. Owner, please verify in your browser/devices:
+**Candidate preview (2027-01-02):** stable branch alias **<https://openvibes-git-integration-v030-sparsh-sams-projects.vercel.app>** (SSO-protected via Vercel Authentication — sign in with the owner Vercel account; deployment-specific URL from the latest push is listed by `vercel ls openvibes`). The branch alias always serves the latest `integration/v0.3.0` commit; the integrated candidate is `e01f310` (merges of PRs #6–#10 plus integration commits) and its documentation follow-up. `main`, tag `v0.2.0`, production and branch protection are untouched.
 
-- [ ] Preview loads (Vercel Authentication as owner); no console errors; app starts silent.
-- [ ] Listen: existing 24 moods play; pause/stop/timer/volume unchanged; **iPhone background playback and lock-screen play/pause still work**; Media Session metadata correct.
-- [ ] Musical quality: representative moods and formerly confusing pairs sound distinct and coherent; long sessions (30+ minutes) show variation without fatigue or harshness; mood transitions are smooth with no clicks or pops.
-- [ ] Mixer: six character controls, 14 layers, world, tempo, time of day and display behave as documented; hints remain accurate.
-- [ ] Mood identity and journeys: Explore search finds moods by identity keywords/tags; related moods work; journeys start/pause/stop and auto-advance at segment boundaries with accurate timeline/progress.
+Owner, please verify in your browser/devices:
+
+- [ ] Preview loads (Vercel Authentication as owner); no console errors; app starts silent on Calm at 32% volume; Settings shows "v0.3.0 candidate".
+- [ ] Listen: existing 24 moods play; pause/stop/timer/volume unchanged; **iPhone background playback and lock-screen play/pause still work**; Media Session metadata and artwork correct; foreground sleep-timer expiry shows "Sleep timer finished."
+- [ ] Musical quality: representative moods and formerly confusing pairs sound distinct and coherent; long sessions (30+ minutes) show variation without fatigue or harshness; mood transitions are smooth with no clicks or pops; the 13 subdued moods remain clearly different from one another.
+- [ ] Palette and bass/drums: the seven rhythmic moods (Energize, Hopeful, Curious, Determined, Sunlit, Majestic, Playful) show a subtle bass and percussion kit in the Mixer summary and in listening; quiet/restorative moods stay percussion-free; Grounded has a quiet sub-bass; the compact reverb adds space without mud; increasing Energy deepens bass/percussion/pad weight.
+- [ ] Mixer: six character controls, 14 layers, world, tempo, time of day and display behave as documented; Space adds audible echo and reverb; hints match the heard result.
+- [ ] Mood identity and journeys: Explore search finds moods by identity keywords/tags and "bass"/"percussion" only match moods that use them; related moods work; journey cards show name/duration/sequence; starting a journey loads the first mood without autoplay; journey progress/End journey works on Listen; segments auto-advance in rendered listening time (not wall-clock while paused); saving/editing a mix during a journey is not overwritten by auto-advance; manual mood changes end the journey.
 - [ ] Design and accessibility: dark/light/system, dim, static, audio-only, reduced motion, keyboard-only navigation, visible focus, dialog Escape, screen-reader names/values, 44 px targets, contrast; layouts readable at phone, tablet and desktop widths.
 - [ ] PWA and offline: install flow, offline launch after first load, offline `/privacy` and `/terms`, update notice + explicit apply preserves playback, clear offline cache, no third-party requests.
 - [ ] Data: existing v0.2.0 saved mixes and backups load; v1 migration; export/import; erase local data; invalid backup rejection; no unexpected storage keys.
