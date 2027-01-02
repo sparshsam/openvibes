@@ -12,7 +12,7 @@ Required reading before every session:
 
 # OpenVibes by Kovina · engineering handover
 
-**Mathematically generated sound. Mathematically generated worlds.** OpenVibes is an original, accessible, local-first procedural audiovisual instrument that stays useful offline and with graphics disabled. No accounts, analytics, advertising, remote synthesis, samples, health claims or paid infrastructure. MIT licensed (allowed by Kovina standards). Read the latest Kovina standards before work, verify privacy/security/accessibility/brand/PWA/repository requirements independently, document deviations. Keep this file byte-identical to AGENTS.md.
+**Mathematically generated sound. Mathematically generated worlds.** OpenVibes is an original, accessible, local-first procedural audiovisual instrument that stays useful offline and with graphics disabled. No accounts, analytics, advertising, remote synthesis, samples, health claims or paid infrastructure. GPL-3.0-only licensed (Kovina LICENSING_POLICY). Read the latest Kovina standards before work, verify privacy/security/accessibility/brand/PWA/repository requirements independently, document deviations. Keep this file byte-identical to AGENTS.md.
 
 ## Official release — v0.2.0 (2027-01-01)
 
@@ -46,7 +46,7 @@ Required reading before every session:
 
 ## Kovina Standards v1.2.0 compliance and documented deviations
 
-Applied: MIT license retained; public repo with showroom README, issue/PR templates, dependabot, SECURITY contact (private vulnerability reporting), CONTRIBUTING, SUPPORT, CHANGELOG format; PascalCase docs plus Development/Deployment/DATA/QA-Evidence/Native-iOS; tests under `tests/`; canonical icon + generator + favicon set; manifest scope/orientation/categories/`any maskable`; meta/OG/Twitter tags, robots, sitemap, `/privacy`, `/terms`, 404 page, social preview; accessibility fixes (skip link, rem type ≥12px, no bare `outline:none`, 44px targets, assertive errors, ≥3:1 line contrast); SW skip-waiting action, versioned cache names, clear-cache control; `.env` ignores, `.prettierrc`, script wrappers; CI npm cache + read-only permissions; Vercel Node 24, Git link, active domain.
+Applied: GPL-3.0-only license per Kovina LICENSING_POLICY; public repo with showroom README, issue/PR templates, dependabot, SECURITY contact (private vulnerability reporting), CONTRIBUTING, SUPPORT, CHANGELOG format; PascalCase docs plus Development/Deployment/DATA/QA-Evidence/Native-iOS; tests under `tests/`; canonical icon + generator + favicon set; manifest scope/orientation/categories/`any maskable`; meta/OG/Twitter tags, robots, sitemap, `/privacy`, `/terms`, 404 page, social preview; accessibility fixes (skip link, rem type ≥12px, no bare `outline:none`, 44px targets, assertive errors, ≥3:1 line contrast); SW skip-waiting action, versioned cache names, clear-cache control; `.env` ignores, `.prettierrc`, script wrappers; CI npm cache + read-only permissions; Vercel Node 24, Git link, active domain.
 
 Documented deviations (with remediation notes):
 
