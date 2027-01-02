@@ -273,8 +273,16 @@ function App() {
       artist: "OpenVibes",
       album: c.world,
       artwork: [
-        { src: "/192.png", sizes: "192x192", type: "image/png" },
-        { src: "/512.png", sizes: "512x512", type: "image/png" },
+        {
+          src: location.origin + "/192.png",
+          sizes: "192x192",
+          type: "image/png",
+        },
+        {
+          src: location.origin + "/512.png",
+          sizes: "512x512",
+          type: "image/png",
+        },
       ],
     });
     player.adapter.refresh();

@@ -181,6 +181,9 @@ test("main shell preserves playback recovery, explicit update and storage keys",
   assert.ok(main.includes("stop: () => player.pause(true)"));
   assert.ok(main.includes("previous: () => transport.current.previous()"));
   assert.ok(main.includes("next: () => transport.current.next()"));
+  // Local artwork is resolved to same-origin absolute URLs for system media.
+  assert.ok(main.includes('location.origin + "/192.png"'));
+  assert.ok(main.includes('location.origin + "/512.png"'));
   // Updates activate only through the explicit apply action.
   assert.ok(main.includes('waiting.postMessage("skip-waiting")'));
   assert.equal(main.includes("skipWaiting"), false);
