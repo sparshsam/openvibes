@@ -66,6 +66,9 @@ export function Customize({
           {c.speed} {m.bpm ? "BPM" : "% speed"}
           <input
             aria-label={m.bpm ? "Beats per minute" : "Evolution percent"}
+            aria-valuetext={
+              c.speed + (m.bpm ? " beats per minute" : " percent speed")
+            }
             type="range"
             min={30}
             max={180}
@@ -74,6 +77,16 @@ export function Customize({
           />
         </label>
       )}
+      <small className="hint">
+        {m.bpm
+          ? `Tempo sets ${m.name}’s pulse at ${m.bpm} BPM by default. `
+          : "Tempo sets how quickly the harmony evolves. "}
+        Adaptive tempo follows Energy; Custom sets{" "}
+        {m.bpm ? "beats per minute" : "evolution speed"} directly.
+        {display === "Audio only"
+          ? " Audio only removes the canvas; sound and controls stay."
+          : ""}
+      </small>
       <Choice
         name="Time of day"
         value={c.day}
@@ -98,6 +111,7 @@ export function Customize({
               type="range"
               min={0}
               max={100}
+              aria-valuetext={Math.round(c[k] * 100) + "%"}
               value={Math.round(c[k] * 100)}
               onChange={(e) => change({ [k]: +e.target.value / 100 })}
             />

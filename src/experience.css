@@ -1,0 +1,64 @@
+/* Experience refinements imported after style.css. Uses existing design tokens
+   and class names with fallbacks; no token redefinitions or global resets.
+   Shell safe-area insets mirror the values used by style.css so this branch
+   behaves correctly on its own and stays consistent when merged with the
+   design branch's style.css/tokens.css. */
+
+header {
+  padding-top: env(safe-area-inset-top);
+  padding-left: max(4vw, env(safe-area-inset-left));
+  padding-right: max(4vw, env(safe-area-inset-right));
+  height: calc(80px + env(safe-area-inset-top));
+}
+section {
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+.panel {
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+footer {
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+aside {
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+@media (max-width: 940px), (pointer: coarse) and (max-width: 1080px) {
+  header {
+    height: calc(64px + env(safe-area-inset-top));
+  }
+  nav {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  footer {
+    padding-left: max(6px, env(safe-area-inset-left));
+    padding-right: max(6px, env(safe-area-inset-right));
+  }
+}
+.immersive .row {
+  bottom: calc(3% + env(safe-area-inset-bottom));
+  flex-wrap: wrap;
+  max-width: min(
+    94%,
+    calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px)
+  );
+}
+.audio-only main.listen section {
+  margin-top: max(24px, 6dvh);
+}
+article button span {
+  display: block;
+  text-align: left;
+}
+article button small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  margin: 2px 0 0;
+}

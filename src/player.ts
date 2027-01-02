@@ -149,7 +149,14 @@ export class Player {
           this.summary.time = data.time ?? 0;
           this.summary.harmony = data.harmony ?? 0;
           if (data.paused) {
-            if (this.stopping || data.ended) return this.reset();
+            if (this.stopping) return this.reset();
+            if (data.ended) {
+              // The worklet ended an expired sleep-timer session; surface the
+              // same notice as the wall-clock reconciliation path.
+              this.reset();
+              this.report(0, undefined, "Sleep timer finished.");
+              return;
+            }
             this.active = false;
           }
           this.report(data.elapsed);
@@ -162,6 +169,10 @@ export class Player {
       this.startWall();
       this.send("play");
       this.report();
+      // Re-register system media handlers synchronously as playback starts,
+      // before WebKit clears Media Session registrations for the new session;
+      // main.tsx repeats this after the state settles.
+      this.adapter.refresh();
     } catch {
       this.reset(
         "Cannot start audio. Allow sound and use a recent browser on HTTPS or localhost.",

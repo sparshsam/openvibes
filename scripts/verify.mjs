@@ -41,6 +41,11 @@ assert.equal(
 );
 const manifest = JSON.parse(read("dist/manifest.webmanifest"));
 assert.equal(manifest.scope, "/");
+assert.equal(manifest.start_url, "/");
+assert.equal(manifest.id, "/");
+assert.equal(manifest.display, "standalone");
+assert.equal(manifest.lang, "en");
+assert.equal(manifest.launch_handler?.client_mode, "focus-existing");
 assert.equal(manifest.orientation, "any");
 assert.ok(Array.isArray(manifest.categories) && manifest.categories.length);
 assert.ok(
@@ -48,6 +53,27 @@ assert.ok(
     (i) => i.sizes === "512x512" && i.purpose === "any maskable",
   ),
 );
+const html = read("dist/index.html");
+assert.ok(html.includes("viewport-fit=cover"));
+assert.ok(html.includes('name="color-scheme"'));
+assert.ok(html.includes('name="theme-color"'));
+assert.ok(!/<script[^>]+src=["']https?:/i.test(html));
+assert.ok(!/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:/i.test(html));
+const headers = read("dist/_headers");
+for (const [name, value] of [
+  ["Content-Security-Policy", "default-src 'self'"],
+  ["Referrer-Policy", "no-referrer"],
+  ["Permissions-Policy", "microphone=()"],
+  ["X-Content-Type-Options", "nosniff"],
+  ["Service-Worker-Allowed", "/"],
+])
+  assert.ok(headers.includes(name + ": " + value));
+const vercel = JSON.parse(read("vercel.json"));
+assert.ok(JSON.stringify(vercel).includes("default-src 'self'"));
+assert.deepEqual(vercel.rewrites.map((r) => r.source).sort(), [
+  "/privacy",
+  "/terms",
+]);
 const sw = read("dist/sw.js", "utf8");
 assert.ok(sw.includes('version="openvibes-v'));
 assert.ok(sw.includes("skip-waiting") && sw.includes("skipWaiting"));
