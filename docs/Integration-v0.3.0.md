@@ -1,6 +1,6 @@
 # OpenVibes v0.3.0 — Integration Coordination
 
-**Status:** Active — coordination baseline published 2027-01-02.
+**Status:** Integration complete — v0.3.0 candidate awaiting owner acceptance (2027-01-02). Coordination baseline published earlier the same day.
 **Integration and release lead:** Agent 6. Only Agent 6 reviews, merges, integrates, pushes the candidate and coordinates a release.
 **Integration branch:** `integration/v0.3.0`.
 **Coordination baseline commit:** the commit that adds this document and [Contracts-v0.3.0.md](Contracts-v0.3.0.md); its parent is `75171aaee39a1dbf31c81825e1b4182f7bb972cd` (`origin/main` at publication).
@@ -37,7 +37,7 @@ Verified before any v0.3.0 work:
 - **Branch protection on `main`** (verified): required status check `verify` (strict, GitHub Actions app), `enforce_admins` enabled, force pushes and deletions blocked, no required review count (solo maintainer). Preserve; do not modify.
 - **Verification baseline on the baseline commit:** `npm run check` exited 0 — Prettier, Oxlint with warnings denied, **53/53 Node tests**, strict TypeScript, Vite production build, AudioWorklet and service-worker harness verification. Bundle: core shell **172,555 / 180,000** gzip bytes (excluding `sw.js` and `social-preview.png`); optional world pack **1,977 / 30,000**.
 - **Toolchain:** local Node v26.3.0 and npm 11.19.0; CI and Vercel use Node 24 (docs state verified on 24 and 26).
-- **Kovina standards:** published **v1.2.0** in `/home/spars/repos/kovina/standards`. The design and experience revision **v1.3.0 is unpublished** and exists only on branch `standards/design-experience-1.3` at `1a97d2324915f81f65cb7aee73284e054cbbebf8` in worktree `/home/spars/repos/kovina-standards-work` (see section 9).
+- **Kovina standards (updated at integration):** **v1.3.0 was published on 2027-01-02** in the canonical `sparshsam/kovina` repository (`standards/VERSION.md`, `standards/manifest.json`), superseding v1.2.0. The design and experience content originated on branch `standards/design-experience-1.3` at `1a97d2324915f81f65cb7aee73284e054cbbebf8` and was released in the integrated v1.3.0 set (see section 9). The baseline note that v1.3.0 was unpublished was accurate at coordination time and is superseded by this publication.
 - **Known stale baseline text:** `CHANGELOG.md` v0.2.0 still ends a bullet with "MIT license retained" although PR #4 switched the repository to GPL-3.0-only. Fix during the v0.3.0 documentation pass; do not rewrite v0.2.0 history otherwise.
 
 ## 3. Branches, worktrees and merge order
@@ -76,7 +76,7 @@ Dependencies:
 
 ## 4. v0.3.0 scope
 
-Theme: deepen the musical system and its identity, align the experience with the unpublished Kovina design and experience draft where that does not conflict with owner-accepted v0.2.0 behavior, and preserve local-first operation, offline PWA behavior and iPhone background playback. v0.3.0 is an integration candidate until the owner approves a separate release.
+Theme: deepen the musical system and its identity, align the experience with the Kovina v1.3.0 design and experience standards (published 2027-01-02; an unpublished draft at coordination time) where that does not conflict with owner-accepted v0.2.0 behavior, and preserve local-first operation, offline PWA behavior and iPhone background playback. v0.3.0 is an integration candidate until the owner approves a separate release.
 
 In scope:
 
@@ -116,6 +116,8 @@ Rules for shared or frozen files:
 - Do not change the in-app version string (`v0.2.0` in `src/main.tsx`) or `package.json` version during feature work; Agent 6 updates versions at integration/release preparation.
 
 ## 6. Agent briefs
+
+> Note: these briefs were published at coordination time, when Kovina v1.3.0 was an unpublished draft. Agent 1 delivered against the draft; at integration the candidate was reconciled to the published v1.3.0 (section 9 and the integration record).
 
 ### Agent 1 — design and repository standards (`feature/v0.3-design`)
 
@@ -212,25 +214,51 @@ Agent 6 integration gate, in dependency order:
 
 Candidate release (after separate owner approval only) follows the procedure in section 10.
 
+## 7A. Integration record (2027-01-02)
+
+- **Branches and PRs integrated in dependency order (no git conflicts — branches were file-disjoint):**
+  1. PR #9 `feature/v0.3-composition` (`28d9eda`) → merge commit `a522bea`
+  2. PR #10 `feature/v0.3-instruments` (`8b23039`) → merge commit `230f3e6`
+  3. PR #8 `feature/v0.3-moods` (`eea1e88`) → merge commit `b25fc65`
+  4. PR #6 `feature/v0.3-design` (`af879ce`) → merge commit `3ae64f0`
+  5. PR #7 `feature/v0.3-experience` (`87c2d03`) → merge commit `91e45ba`
+- **Integration work by Agent 6 (post-merge commits on `integration/v0.3.0`):**
+  - Wired mood identity and journeys into the UI (`src/main.tsx`): Explore identity search/related moods/personality, five journeys with start/restart, Listen journey progress with End journey, rendered-time advancement via `elapsedDelta`/`journeyPosition`, cancellation on manual mood selection/import/erase, session-only state; new journey/related styles in `src/experience.css` using existing tokens; removed duplicated safe-area rules that Agent 1's `style.css` now owns (updated `tests/pwa.test.ts` accordingly).
+  - Grounded `src/identity.ts` rhythm text in the live v0.3.0 palette (`paletteAt`), replacing the pre-merge "no percussion" claim for the seven rhythmic moods; updated `tests/moods.test.ts` and regenerated the 24 Rhythm lines in `docs/Moods.md`; refreshed the comparison audit numbers for live data (min 0.197 `energize / playful`, `melancholy / solitary` 0.226).
+  - Updated Mixer/Customize hints for the merged DSP mapping (Space echo+reverb; Energy pad/bass/percussion weight; Complexity weighting) and added the live palette summary.
+  - **Bundle budget decision:** the combined branches reached 182,036 gzip bytes before identity/journeys wiring and ~186,768 with wiring, over the 180,000 ceiling. Rather than weaken features or raise the limit, `/licenses.txt` (46 KB GPL/third-party notices, 14.7 KB gzip) was reclassified as an on-demand optional cache asset alongside the procedural world pack: cached when first opened (text/plain), not precached at install and not prewarmed by keep-scenes (which covers the world pack only). Shell budget now measures application code; measured core **172,637 / 180,000**, optional world pack **1,976 / 30,000**, legal notices cached on demand. Recorded in README, CHANGELOG, AGENTS/CLAUDE, docs/Design.md, docs/DATA.md, docs/Architecture.md, docs/Development.md and tests (`scripts/verify.mjs`, `tests/pwa.test.ts`).
+  - **Standards reconciliation:** Kovina v1.3.0 published during the work; added `.kovina/experience.json`, updated Design/AGENTS/CLAUDE/README/CONTRIBUTING/tokens.css/tests to the published standard (section 9).
+  - Candidate version `0.3.0` in `package.json`, lockfile and Settings ("v0.3.0 candidate"); added `tests/integration.test.ts` (4 cross-module tests) and `scripts/audit-v0.3.0.ts` (musical/DSP audit, PASS; results in `docs/QA-Evidence.md`).
+  - Documentation pass: CHANGELOG candidate entry and stale v0.2.0 "MIT license retained" correction, README, AGENTS/CLAUDE, Architecture, Audio/Composition/Moods/Design, DATA, Development, Deployment, QA, QA-Evidence, Roadmap, Release and this record.
+- **Independent reviews (2026-01-02 session, recorded 2027-01-02):** security/privacy audit (no blockers/majors; SW optional-cache MIME check tightened to anchored `text/plain|javascript` media types, `res.redirected` and basic/default response types; privacy copy refreshed), design/standards/PWA review (filled QA-Evidence, reconciled bundle figures, added canonical `docs/experience/direction.md`, clarified multi-tab update wording, skip-link 44 px safe-area target, 12 px coarse-pointer spacing, pressed brightness feedback, recorded EXP-MD5 omission), regression/code review (journey auto-advance clears saved-mix edit index, active-journey accessible name matches visible text, `searchText` omits absence clauses so "bass"/"percussion" match only moods that use them, `keep-scenes` prewarms the world pack only so legal notices stay strictly on-demand, docs corrections), musical/DSP verification (PASS on all 24 moods and 13 subdued moods; raised palette bass/percussion gain staging after old levels fell below the effective-change threshold on soft rhythmic moods — now bass −10.9 to −21.4 dB and percussion −9.9 to −23.7 dB on the seven rhythmic moods, with default peaks ≤ 0.23 and extreme peaks ≤ 0.49).
+- **Conflicts resolved:** no textual merge conflicts; semantic reconciliations were identity palette grounding, duplicated safe-area CSS, mixer hint accuracy, Moods audit numbers, palette bass/percussion gain staging, and docs test counts/bundle figures.
+- **Candidate preview and final verification:** see section 11 and the delivery report; production, `main`, tag `v0.2.0` and branch protection remained unchanged.
+
 ## 8. Blockers, risks and constraints
 
-- **Bundle headroom:** the baseline core shell is 172,555 of 180,000 gzip bytes, leaving 7,445 bytes. New code must be lean; no new dependencies; report measured deltas. If the budget cannot hold, stop and raise it with Agent 6 — do not change budgets or `scripts/shell.mjs` limits unilaterally.
-- **Node version:** local Node is 26.3.0; CI and Vercel use 24. Report any version-sensitive behavior.
-- **Production drift:** production currently serves `main@75171aa` (v0.2.0 plus merged licensing/README commits), not the exact tag build. Recorded; not changed by v0.3.0 work.
-- **Stale CHANGELOG line:** "MIT license retained" in the v0.2.0 bullet remains from before PR #4; Agent 6/Agent 1 fix in the v0.3.0 pass without rewriting history.
-- **Unpublished design brief:** v1.3.0 is a draft on a feature branch, not published; all documentation must say so (section 9).
-- **Owner-accepted iOS limitations from v0.2.0** (system previous/next unreliable; lock-screen media-player tap does not reopen OpenVibes) remain accepted. Agents must not regress owner-confirmed iPhone background playback and system play/pause; physical verification is owner-only.
+- **Bundle budget (resolved at integration):** core shell 172,637 / 180,000 gzip bytes after `/licenses.txt` was moved to on-demand optional caching; optional world pack 1,976 / 30,000. No new dependencies; no agent changed budgets.
+- **Node version:** local Node 26.3.0; CI and Vercel use Node 24. Report any version-sensitive behavior.
+- **Production drift:** production serves `main@75171aa` (v0.2.0 plus merged licensing/README maintenance commits), not the exact tag build. Recorded; not changed by v0.3.0 work.
+- **Stale CHANGELOG line:** "MIT license retained" corrected in the v0.3.0 documentation pass without rewriting the rest of history.
+- **Kovina v1.3.0:** published 2027-01-02 during the work; candidate reconciled at L0 — Recorded with level null and criteria unavailable pending tier 2–4 owner evidence (section 9).
+- **Owner-accepted iOS limitations from v0.2.0** remain accepted. Agent 5's candidate refinements (synchronous Media Session refresh, absolute artwork URLs, foreground sleep-timer notice, launch_handler, iOS investigation notes) preserve the owner-confirmed audio-session/background path; physical re-verification is owner-only and pending.
 - **No browser automation, screenshots, computer-use or subjective listening** by agents. All owner acceptance rows stay pending unless the owner records actual results.
-- **Shared repository hazards:** isolated worktrees, shared stash stack (avoid stash), never commit secrets, never touch `main`/tag/production/DNS/branch protection.
 - **Out-of-scope open PRs:** Dependabot #2/#3 remain untouched.
 
-## 9. Unpublished Kovina design brief (v1.3.0 draft)
+## 9. Kovina design brief — now published as Standards v1.3.0 (2027-01-02)
 
-Verified facts for accurate documentation:
+Coordination baseline fact (superseded): at coordination time the design and experience revision was an unpublished draft on `/home/spars/repos/kovina-standards-work` (branch `standards/design-experience-1.3`, commit `1a97d2324915f81f65cb7aee73284e054cbbebf8`).
 
-- Source: `/home/spars/repos/kovina-standards-work` (worktree of `/home/spars/repos/kovina`), branch `standards/design-experience-1.3`, final commit `1a97d2324915f81f65cb7aee73284e054cbbebf8`; not merged into kovina `main`, not published, no release or tag.
-- Proposed standards **v1.3.0** content: new `foundational/EXPERIENCE_STANDARD.md` (eight design disciplines — Form, Motion, Material, Touch, Sound, Presence, Access, Performance — with `EXP-D*` identifiers, application personality, generic-design prohibitions, five-star acceptance criteria `EXP-A1`–`EXP-A22`, the `EXP-A-NO-OFFSET` rule, prohibited experience patterns); new `shared/MOTION_INTERACTION_STANDARD.md` (motion hierarchy and approved canonical motion token defaults `EXP-MT1`–`EXP-MT6`, ambient procedural motion `EXP-MT7`–`EXP-MT9`, interaction defaults `EXP-MD1`–`EXP-MD10`, interaction engineering principles, sound, mathematics as design foundation, technology hierarchy); new `process/EXPERIENCE_GOVERNANCE.md` (three adoption levels L0 Recorded / L1 Accepted / L2 Exemplary, next-touch rule, `.kovina/experience.json` record, exceptions, traceability); new `process/EXPERIENCE_REGRESSION_TESTING.md` (`EXP-T1`–`EXP-T11` methods, verification tiers); new `protocols/KOVINA_DESIGN_LAB.md` (specification only, not built); new `templates/EXPERIENCE_ACCEPTANCE.template.md`; reworked `platforms/PWA_STANDARD.md` §6 (contextual install guidance, no three-session obligation), §8 (safe-boundary updates preserving work), §13 (installed application experience `EXP-W1`–`EXP-W22`); updates to `DESIGN_PLAYBOOK.md` §12, `KOVINA_MANIFESTO.md`, `ACCESSIBILITY_STANDARD.md` §8, `PERFORMANCE_STANDARD.md` §4, `NAVIGATION_STANDARD.md`, `TESTING_STANDARD.md`; documentation checker `scripts/check_standards.py`. The handoff report records deferred items (Design Lab, OpenAudit experience category, OpenForge seeding) and that no application was rated.
-- OpenVibes relationship: the repository baseline is documented against **published v1.2.0**. The v1.3.0 draft is a reference/aspirational standard for v0.3.0 alignment; Agent 1 records the adoption level, compatible refinements and exceptions in `docs/Design.md` and `AGENTS.md`/`CLAUDE.md`. Applicable notes: ambient procedural visual worlds are opt-in, pause when hidden and become static under reduced motion; sound is the instrument itself (user-initiated, never autoplay; no UI sound effects); PWA install guidance stays non-disruptive and updates keep the explicit apply flow to protect playback; offline/data expectations are documented in `docs/DATA.md`. Never describe v1.3.0 as published or claim compliance with an unreleased standard.
+**Integration fact (2027-01-02):** Kovina Standards **v1.3.0 were published on 2027-01-02** in the canonical `sparshsam/kovina` repository (`standards/VERSION.md` — "v1.3.0 — released 2027-01-02"; `standards/manifest.json` manifest/version `1.3.0`), superseding v1.2.0. The release integrated the design and experience standards and the Living Collection standards; `main` includes the publication commit `4c34575` merged via `7c495e3`.
+
+Published content: `foundational/EXPERIENCE_STANDARD.md` (eight design disciplines Form, Motion, Material, Touch, Sound, Presence, Access, Performance with `EXP-D*` identifiers; application personality; generic-design prohibitions `EXP-X1`–`EXP-X24`; acceptance criteria `EXP-A1`–`EXP-A22`; `EXP-A-NO-OFFSET`; prohibited experience patterns); `shared/MOTION_INTERACTION_STANDARD.md` (motion hierarchy, canonical token defaults `EXP-MT1`–`EXP-MT6`, ambient procedural motion `EXP-MT7`–`EXP-MT9`, interaction defaults `EXP-MD1`–`EXP-MD10`, principles, sound, mathematics, technology hierarchy); `process/EXPERIENCE_GOVERNANCE.md` (L0 Recorded / L1 Accepted / L2 Exemplary adoption, `.kovina/experience.json` application record, exceptions, traceability, change control); `process/EXPERIENCE_REGRESSION_TESTING.md` (`EXP-T` methods and verification tiers); `protocols/KOVINA_DESIGN_LAB.md` (specification only, deferred, not built); `templates/EXPERIENCE_ACCEPTANCE.template.md`; reworked `platforms/PWA_STANDARD.md` §6 (contextual install guidance), §8 (safe-boundary updates), §13 (installed application experience `EXP-W1`–`EXP-W22`); updates to `DESIGN_PLAYBOOK.md` §12, `KOVINA_MANIFESTO.md`, `ACCESSIBILITY_STANDARD.md` §8, `PERFORMANCE_STANDARD.md` §4, `NAVIGATION_STANDARD.md`, `TESTING_STANDARD.md`; the collection standard; `scripts/check_standards.py`.
+
+**OpenVibes reconciliation (Agent 6, 2027-01-02):** the candidate is documented against the published v1.3.0:
+
+- Application record committed at `.kovina/experience.json`: `schema: kovina.experience/1`, `archetype: installed-pwa`, `standards_version: 1.3.0`, `level: null` (founder grants levels; L0 Recorded, L1/L2 not claimed), `direction` reference into `docs/Design.md`, `motion: { tokens: declared, set: canonical }`, `sound: off-by-default` (the instrument is user-initiated; never autoplay), all `EXP-A1`–`EXP-A22` criteria recorded `unavailable` with procedures and minimum tiers, `inspected: null`, `exceptions: []`, prohibited-pattern scan recorded (no prohibited pattern found in reviewed CSS/UI; tier-1 evidence in `tests/design.test.ts`).
+- `docs/Design.md`, `AGENTS.md`/`CLAUDE.md`, `README.md`, `CONTRIBUTING.md`, `src/tokens.css` and `tests/design.test.ts` updated from the draft wording to the published v1.3.0 provenance, adoption level L0, compatible refinements, exceptions/non-applicable items and pending evidence.
+- Applicable notes: ambient procedural visual worlds are opt-in, pause when hidden and become static under reduced motion; sound is the instrument itself (user-initiated, never autoplay; no UI sound effects); PWA install guidance is contextual and hidden when installed; the explicit apply-update flow is kept to protect playback (recorded exception against safe-boundary auto-update); offline/data expectations documented in `docs/DATA.md` and `docs/Design.md`.
+- L1/L2 remain unclaimed until the owner completes the tier 2–4 evidence and the founder grants the level per `EXP-G1`/`EXP-G2`.
 
 ## 10. Release procedure (only after separate explicit owner approval)
 

@@ -22,7 +22,7 @@ Use Node 24 and npm 11. See docs/Development.md for commands (`npm run dev` on p
 
 - Strict TypeScript, Prettier and Oxlint (all enforced by `npm run check`).
 - Keep DSP kernels free of React and browser dependencies; validate all untrusted input through `src/data.ts`.
-- Bundle budgets: core ≤ 180,000 gzip bytes excluding `sw.js`; optional world pack ≤ 30,000 gzip bytes.
+- Bundle budgets: core ≤ 180,000 gzip bytes excluding `sw.js`, `social-preview.png` and on-demand optional assets (`/assets/scenes-*`, `/licenses.txt`); optional world pack ≤ 30,000 gzip bytes.
 - Update documentation (README, docs/) and CHANGELOG.md under `[Unreleased]` for user-visible changes (candidate branch work is summarized by the integration lead).
 
 ## Design Standards
@@ -31,7 +31,7 @@ Use Node 24 and npm 11. See docs/Development.md for commands (`npm run dev` on p
 - Keep existing colour roles (`--bg`, `--ink`, `--muted`, `--line`, `--mint`, `--accent`) and class names working; new styles belong in the owning stylesheet (`src/style.css` for core surfaces, `src/experience.css` for shell additions) and never redefine tokens or add external fonts/requests.
 - Every motion has a category and a reduced-motion path; interactive targets are at least 44 px, focus is always visible, text is at least 12 px, and no rule removes outlines. Avoid decorative gradients, glassmorphism, backdrop filters and permanent `will-change`.
 - Run `npm run check` (which includes `tests/design.test.ts`: tokens, motion defaults, contrast, accessibility rules, documentation links and AGENTS/CLAUDE parity). Owner browser, device and listening acceptance is never claimed from automation.
-- Standards basis: published Kovina Standards v1.2.0; the unpublished v1.3.0 design and experience draft is applied only as a design brief at adoption level L0 — Recorded (see docs/Design.md), never as released compliance.
+- Standards basis: published Kovina Standards v1.3.0 (released 2027-01-02), recorded at adoption level L0 — Recorded in `.kovina/experience.json` and docs/Design.md; L1/L2 are not claimed until the founder grants them after inspection.
 
 ## Commit Messages
 
@@ -45,7 +45,7 @@ Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `style`.
 
 ## Owner approval
 
-- Merging into `main` follows branch protection (required `Verify` check) and owner approval. v0.2.0 is the latest official release; v0.3.0 is an **integration candidate in progress** on `integration/v0.3.0` and is not released — branch v0.3.0 work from `integration/v0.3.0` and open pull requests against it.
+- Merging into `main` follows branch protection (required `Verify` check) and owner approval. v0.2.0 is the latest official release; v0.3.0 is an **integration candidate awaiting owner acceptance** on `integration/v0.3.0` and is not released — branch v0.3.0 follow-up work from `integration/v0.3.0` and open pull requests against it.
 - No publication, tag, release, domain change or production promotion without explicit owner authorization.
 - Do not commit secrets, personal mixes, build output or recovery archives.
 

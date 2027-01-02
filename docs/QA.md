@@ -1,5 +1,7 @@
 # Owner acceptance record
 
+v0.3.0 candidate (2027-01-02, unreleased, awaiting owner acceptance): automated checks and the musical/DSP audit are recorded in [QA-Evidence.md](QA-Evidence.md); the candidate owner checklist is [Integration-v0.3.0.md](Integration-v0.3.0.md) §11, covering journeys, identity search, palette (bass/percussion/reverb), design tokens, safe areas, install guidance, update confirmation and preserved iPhone background playback plus system play/pause. All rows in the matrix below remain **pending manual verification** for the candidate; no agent has marked any owner row passed.
+
 Automated/browser QA results for this revision are recorded in [QA-Evidence.md](QA-Evidence.md). The owner's acceptance record: on 2027-01-01 the owner completed final acceptance testing and approved OpenVibes v0.2.0 for official release (overall experience, procedural audio, moods, visual environments, mixer, background playback and general functionality approved). Two non-blocking iOS limitations were accepted for v0.2.0: previous/next mood controls via system media controls are unreliable, and tapping the active media player on the iOS lock screen does not reopen OpenVibes. Individual rows below were not individually signed off and remain verification references; they must not be marked as passed without actual testing. Owner-confirmed observations and the iOS matrix are in [QA-iOS-Playback.md](QA-iOS-Playback.md).
 The table below remains the detailed acceptance matrix for future revisions. Run the production build per Development.md; record commit, OS, browser/version, installed or tab, output device, elapsed time, results and defects for each row. Begin with low hardware volume and listening breaks.
 
@@ -58,7 +60,7 @@ The table below remains the detailed acceptance matrix for future revisions. Run
 | T23 | P0       | All       | Unsupported audio or denied autoplay | Attempt playback then restore capability and retry                                                     | Actionable error, no surprise playback or leaked session                                      | Pending manual verification |
 | T24 | P0       | All       | Offline cache empty                  | Load with slow network then block worker registration                                                  | Online playback independent of installation, offline limitation surfaced                      | Pending manual verification |
 | B01 | P0       | Apple     | Paired AirPods                       | Play, remove one bud, replace it, switch output and reconnect                                          | Predictable system routing, no duplicate playback or abrupt spike                             | Pending manual verification |
-| B02 | P0       | All       | Owner contrast meter                 | Check normal, hover, active, dim, focus and both themes                                                | Text 4.5 to 1, large text and essential graphics 3 to 1, targets at least 24 CSS px           | Pending manual verification |
+| B02 | P0       | All       | Owner contrast meter                 | Check normal, hover, active, dim, focus and both themes                                                | Text 4.5 to 1, large text and essential graphics 3 to 1, targets at least 44 × 44 CSS px      | Pending manual verification |
 
 ## Listening rubric
 

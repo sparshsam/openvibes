@@ -1,5 +1,35 @@
 # Release record
 
+## v0.3.0 — integration candidate (unreleased, 2027-01-02)
+
+**Status: candidate awaiting owner acceptance. Not released.** Branch `integration/v0.3.0` (candidate version `0.3.0`) integrates five feature branches (design, composition, instruments, moods, experience) plus Agent 6 integration work. No tag, no GitHub release, no merge to `main` and no production deployment have occurred; `main`, tag `v0.2.0`, branch protection and production remain untouched.
+
+### Contents
+
+- Long-form composition engine (`src/composition.ts`): five melodic grammars, motif development and repetition detection, phrase/section arcs, tension, anticipation, cadence, breath, swing, polyrhythm and six deterministic audio streams.
+- Instrument palette expansion: 16 catalog instruments, four basses, ten percussion voices, per-mood palettes, compact stereo reverb; rhythmic moods carry bass and percussion, quiet/restorative moods stay percussion-free; Grounded gains a quiet sub-bass.
+- Mood identity layer, five curated journeys, Explore identity search/related moods, Listen journey progress, Mixer palette summary, and the 276-pair arrangement comparison audit (`docs/Moods.md`).
+- Design tokens and motion/accessibility/safe-area/bottom-navigation refinements (`docs/Design.md`), published Kovina Standards v1.3.0 alignment at L0 — Recorded (`.kovina/experience.json`).
+- PWA/playback refinements (contextual install guidance, update confirmation while playing, foreground sleep-timer notice, synchronous Media Session refresh, absolute artwork URLs, manifest/headers/viewport updates), preserving the owner-confirmed iPhone background playback and system play/pause path.
+- On-demand caching of `/licenses.txt`; candidate bundle core 172,637 / 180,000 gzip bytes, optional world pack 1,976 / 30,000.
+
+### Verification (automated, non-browser)
+
+- `npm run check`: Prettier, Oxlint (warnings denied), **111/111 Node tests**, strict TypeScript, Vite production build, AudioWorklet lifecycle, offline inventory, service-worker simulation and header/manifest checks.
+- `npm audit`: 0 known vulnerabilities.
+- `node --experimental-strip-types scripts/audit-v0.3.0.ts`: PASS — 24 moods audited for 15-minute production-cadence traces (all unique, seed-varied, no repeated 24-event windows), rendered spectra/levels (all finite, peak ≤ 0.76, DC/step within bounds), sustained 45 s/120 s stability for every mood including extended runs for all 13 subdued moods, and palette/percussion/bass mapping. Details in [QA-Evidence.md](QA-Evidence.md).
+- Owner web/device/browser/listening acceptance pending; no browser automation, screenshots, computer-use or subjective listening were performed by agents.
+
+### Known limitations
+
+- Accepted v0.2.0 iOS limitations remain (system previous/next unreliable; lock-screen media-player tap does not reopen OpenVibes); owner-confirmed background playback and system play/pause are preserved in code/tests and require physical re-verification on the candidate.
+- Kovina v1.3.0 criteria are recorded `unavailable` until performed at the required tiers; level is null (L0 Recorded; L1/L2 not claimed).
+- Catalog instruments are layered as color/pad; legacy nine voices remain the primary melody articulation; reverb is compact; English-only UI; no accounts/cloud sync/URL routing.
+
+### Release gate
+
+Release requires separate explicit owner approval, then: merge `integration/v0.3.0` to `main` (required `verify` check, branch protection preserved), create annotated tag `v0.3.0` and GitHub release assets, verify `vibes.kovina.org` serves the release build, and reconfirm branch protection. Procedure: [Integration-v0.3.0.md](Integration-v0.3.0.md) §10.
+
 ## v0.2.0 — Official release (2027-01-01)
 
 **Status: Released and accepted.** OpenVibes v0.2.0 is the first official release, published at **[https://vibes.kovina.org/](https://vibes.kovina.org/)**, tagged **`v0.2.0`** on `main` (the merge commit of pull request #1 and the commit deployed to production), with GitHub release notes and verified release assets. Feature development is **frozen**; the project has moved from active development into maintenance.

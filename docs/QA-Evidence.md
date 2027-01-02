@@ -81,14 +81,99 @@ Automated verification: `npm run check` passes with **53/53 tests**, strict Type
 
 The owner completed final acceptance testing and approved OpenVibes v0.2.0 for official release: overall experience, procedural audio, moods, visual environments, mixer, background playback and general functionality approved. Two non-blocking iOS limitations accepted for v0.2.0 and deferred: (1) previous/next mood controls through iOS system media controls are unreliable; (2) tapping the active media player on the iOS lock screen does not reopen OpenVibes. Earlier "pending owner verification" notes in this document are historical; individual checklist rows were not individually signed off and are not marked passed. Final release verification results are recorded in docs/Release.md and the final closure report.
 
-## v0.3.0 experience, PWA and playback automation (2027-01-02)
+## v0.3.0 experience, PWA and playback automation (2027-01-02; branch-local snapshot, superseded by the integrated section below)
 
 Automated-only evidence; no browser automation, screenshots, manual browser interaction, physical-device testing or subjective listening were performed. Owner acceptance rows remain pending (see [QA-iOS-Playback.md](QA-iOS-Playback.md) and the candidate checklist in [Integration-v0.3.0.md](Integration-v0.3.0.md)).
 
 - **Playback and sleep-timer lifecycle:** `tests/playback.test.ts` adds three checks (12 total in that file): a worklet-reported `ended` sleep-timer expiry surfaces "Sleep timer finished." and returns the adapter to `none`/`auto`; an explicit stop suppresses that notice; `Player.play()` immediately re-registers cleared Media Session metadata, handlers (play/pause/stop/previous/next only, seek handlers null) and `playing` state. Existing interruption, single-connection output, Audio Session `playback`/`auto` and `ambient` → `playback` recovery, and wall-clock reconciliation tests are unchanged and pass.
-- **Experience logic:** `tests/experience.test.ts` (7 tests) covers theme colour resolution (Dark/Light/System), contextual install guidance (installed/prompt/iOS/browser), update confirmation while playing or in a dialog, journey timeline boundaries, end clamping and graceful end, rendered-time elapsed accumulation across pauses and resets, case-insensitive field search, and a source audit of the shell: `pageshow`/visibility/`pagehide` recovery hooks, 450 ms settle retry, explicit `skip-waiting` apply, focus timer reconciliation, same-origin absolute artwork URLs, audio-only canvas omission, the `.theme-switching` class applied for one paint (the matching CSS rule is provided by Agent 1's `style.css` on the design branch), and storage access limited to the existing `openvibes` key.
-- **PWA and offline:** `tests/pwa.test.ts` (7 tests) verifies the manifest (id, lang, dir, scope/start_url `/`, standalone, `launch_handler` focus-existing, icons `any`/`any maskable`), index.html (viewport-fit=cover, interactive-widget, color-scheme, theme-color, no third-party resource links, single self-hosted module script), CSP/header parity between `public/_headers` and `vercel.json` including `/sw.js` and legal rewrites, a VM service-worker simulation (core precache excludes `scenes-*`, no install `skipWaiting`, activation claims and removes only older `openvibes-*` caches, non-GET/cross-origin/unknown requests untouched, cached root and offline `/privacy` `/terms` aliases, optional scenes fetched once and cached only for JavaScript, storage-pressure write failure tolerated, `keep-scenes` prewarm, explicit `skip-waiting`), the shell cache-naming/budget invariants, self-contained static pages, and safe-area/no-token-redefinition rules for `experience.css`.
+- **Experience logic:** `tests/experience.test.ts` (7 tests) covers theme colour resolution (Dark/Light/System), contextual install guidance (installed/prompt/iOS/browser), update confirmation while playing or in a dialog, journey timeline boundaries, end clamping and graceful end, rendered-time elapsed accumulation across pauses and resets, case-insensitive field search, and a source audit of the shell: `pageshow`/visibility/`pagehide` recovery hooks, 450 ms settle retry, explicit `skip-waiting` apply, focus timer reconciliation, same-origin absolute artwork URLs, audio-only canvas omission, the `.theme-switching` class applied for one paint (matching CSS rule in `src/style.css`), and storage access limited to the existing `openvibes` key.
+- **PWA and offline:** `tests/pwa.test.ts` (7 tests) verifies the manifest (id, lang, dir, scope/start_url `/`, standalone, `launch_handler` focus-existing, icons `any`/`any maskable`), index.html (viewport-fit=cover, interactive-widget, color-scheme, theme-color, no third-party resource links, single self-hosted module script), CSP/header parity between `public/_headers` and `vercel.json` including `/sw.js` and legal rewrites, a VM service-worker simulation (core precache excludes `scenes-*`, no install `skipWaiting`, activation claims and removes only older `openvibes-*` caches, non-GET/cross-origin/unknown requests untouched, cached root and offline `/privacy` `/terms` aliases, optional scenes fetched once and cached only for JavaScript (integration adds `/licenses.txt` as an on-demand text/plain optional asset), storage-pressure write failure tolerated, `keep-scenes` prewarm, explicit `skip-waiting`), the shell cache-naming/budget invariants, self-contained static pages, and safe-area/no-token-redefinition rules for `experience.css`.
 - **Build harness:** `scripts/verify.mjs` (run by `npm run build`/`npm run check`) additionally asserts manifest `start_url`/`id`/`display`/`lang`/`launch_handler`, viewport-fit/color-scheme/theme-color and no external script/stylesheet in `dist/index.html`, header CSP/permissions/nosniff/Service-Worker-Allowed in `dist/_headers`, and `vercel.json` rewrites.
 - **Commands:** `npm run check` exits 0 — Prettier, Oxlint with warnings denied, **70/70 Node tests** (53 baseline + 17 new), strict TypeScript, Vite production build, worklet lifecycle, offline inventory and service-worker simulation. `npm audit` reports 0 vulnerabilities.
 - **Bundle:** core shell **174,239** / 180,000 gzip bytes (baseline 172,555; delta +1,684); optional world pack **1,977** / 30,000 (unchanged).
 - **Not verified here:** physical iPhone background playback, system play/pause, previous/next visibility/routing and lock-screen media-player reopen, installed standalone launch/safe areas on device, true offline/airplane reload, native install prompt flow, screen readers and battery/thermal behaviour remain owner-only checks.
+
+## v0.3.0 integration audit and candidate verification (2027-01-02)
+
+Non-browser evidence produced by Agent 6 on the integrated `integration/v0.3.0` candidate. No browser automation, screenshots, manual browser interaction, computer-use tools, physical-device testing or subjective listening were performed; owner acceptance remains pending (`docs/Integration-v0.3.0.md` §11, `docs/QA.md`, `docs/QA-iOS-Playback.md`).
+
+### Musical and DSP audit (`scripts/audit-v0.3.0.ts`)
+
+`node --experimental-strip-types scripts/audit-v0.3.0.ts` analyses all 24 moods: a 15-minute production-cadence score trace at 48 kHz/512 frames (notes, chord changes, distinct intervals/pitch classes/IOIs, voice-leading movement, seed variation, repeated 24-event windows), a 6 s rendered sample at 24 kHz (RMS, peak, DC, adjacent step, spectral centroid, zero-crossing rate, four-band energies), a sustained 16 kHz run (45 s for all moods, 120 s for the 13 subdued moods), the live palette (color/pad/bass/percussion), identity coverage and the five journeys. Tick rest % is the share of 512-frame evaluation ticks without a new articulation (Deep Sleep is intentionally phrase-less with 0 notes and 13 chord changes). All checks passed.
+
+Key results:
+
+- **24/24 moods** produce unique 15-minute trace digests, are audible (RMS > 1e-5), finite, peak ≤ 0.76, |DC| < 0.002 and adjacent step < 0.23 in both default and sustained renders; **all 24** show seed variation and **0** exact repeated 24-event windows.
+- **Palette/bass/percussion:** Energize, Hopeful, Curious, Determined, Sunlit, Majestic and Playful (the seven `pulse > 0` moods) carry a bass voice and a percussion kit (kit sizes 2–5); Grounded carries a quiet `sub` bass only; the remaining 16 moods carry no bass and no percussion (all 13 subdued moods are percussion-free). After the integration gain-staging adjustment (raised bass/percussion levels; duplicate pulse factor removed), disabling palette bass or percussion changes the mix by −10.9 to −21.4 dB (bass) and −9.9 to −23.7 dB (percussion) on the seven rhythmic moods; default peaks remain ≤ 0.23 and extreme-mix peaks ≤ 0.49.
+- **Subdued moods (13):** distinct identities and direction text, distinct traces (10-minute test) and seed variation; sustained 120 s renders stable (peak ≤ 0.204, DC ≤ 0.00003, step ≤ 0.068); spectral centroids range from Deep Sleep 57 Hz to Weightless 377 Hz, showing contrast from low drones to airy mids rather than merely quieter output. Grounded (`grand`/`warm-pad`/sub) remains distinct by bass and texture; Solitary is the quietest (RMS 0.0037) with high zero-crossing rain/storm activity (2,068/s) and remains well within level bounds.
+- **Harmony/rhythm:** 13–111 chord changes and 15–3,252 notes per 15 minutes across moods; voice-leading mean 0.0–9.39 and maximum 5–31 semitones (composition bound ≤ 36); IOI diversity 15–131 distinct 20 ms bins; Deep Sleep intentionally has no articulated notes.
+- **Journeys:** First Light (Sunlit 10 → Energize 9 → Curious 8 → Playful 9), Night Descent (Cozy 12 → Reading 12 → Calm 12 → Oceanic 14 → Nocturnal 18 → Deep Sleep 18), Rain to Ember (Rainy 10 → Melancholy 12 → Solitary 12 → Nostalgic 10 → Grounded 10), Steady Hours (Focus 15 → Reading 12 → Determined 12 → Hopeful 10), Wide Sky (Mysterious 12 → Cosmic 14 → Majestic 12 → Dream 12 → Weightless 12 → Meditation 12).
+
+## Per-mood audit (15-minute trace at 48 kHz/512 cadence; 6 s render at 24 kHz; sustained 45 s/120 s at 16 kHz)
+
+| Mood | Sub | Voice | World | Palette (color|pad|bass|perc) | Notes | Chords | Uniq int | Pitch cls | IOI | Tick rest % | VL mean/max | Seed var | Repeats | RMS | Peak | DC | Step | Centroid | ZCR | Sustained RMS/Peak/Finite |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Calm | yes | reed | Horizon | harp|pipe|-|no-perc | 90 | 34 | 9 | 7/12 | 84 | 100 | 3.36/9 | yes | 0 | 0.0249 | 0.094 | -0.00001 | 0.011 | 298 | 522.2 | 0.0248 / 0.113 / true |
+| Deep Sleep | yes | bass | Abyss | celesta|glass-pad|-|no-perc | 0 | 13 | 0 | 0/12 | 0 | 100 | 0.00/0 | yes | 0 | 0.0200 | 0.060 | 0.00003 | 0.002 | 57 | 134.3 | 0.0204 / 0.073 / true |
+| Dream | yes | glass | Aurora | vibraphone|glass-pad|-|no-perc | 128 | 29 | 12 | 7/12 | 113 | 100 | 7.18/13 | yes | 0 | 0.0162 | 0.076 | 0.00001 | 0.013 | 349 | 788.8 | 0.0143 / 0.087 / true |
+| Focus | | tines | Horizon | marimba|analog|-|no-perc | 262 | 18 | 11 | 7/12 | 28 | 100 | 6.24/20 | yes | 0 | 0.0176 | 0.069 | 0.00000 | 0.010 | 269 | 1358.3 | 0.0185 / 0.079 / true |
+| Meditation | yes | bowl | Bloom | celesta|strings|-|no-perc | 20 | 17 | 5 | 4/12 | 20 | 100 | 8.50/21 | yes | 0 | 0.0257 | 0.055 | -0.00001 | 0.003 | 70 | 187.0 | 0.0255 / 0.058 / true |
+| Cozy | yes | pluck | Ember | nylon|warm-pad|-|no-perc | 532 | 50 | 10 | 7/12 | 34 | 99 | 3.63/9 | yes | 0 | 0.0111 | 0.048 | 0.00000 | 0.008 | 282 | 702.2 | 0.0105 / 0.062 / true |
+| Cosmic | | choir | Cosmos | tubular|glass-pad|-|no-perc | 59 | 21 | 10 | 7/12 | 57 | 100 | 7.60/10 | yes | 0 | 0.0384 | 0.123 | 0.00001 | 0.009 | 167 | 441.5 | 0.0369 / 0.132 / true |
+| Melancholy | yes | felt | Monsoon | nylon|cello|-|no-perc | 110 | 47 | 10 | 7/12 | 100 | 100 | 6.80/26 | yes | 0 | 0.0061 | 0.025 | 0.00000 | 0.005 | 254 | 1408.2 | 0.0068 / 0.054 / true |
+| Energize | | mallet | Bloom | marimba|warm-pad|warm|kick/brush/shaker/hat-closed/hat-open | 2461 | 79 | 10 | 7/12 | 20 | 97 | 2.97/21 | yes | 0 | 0.0276 | 0.137 | -0.00000 | 0.038 | 601 | 1651.7 | 0.0265 / 0.180 / true |
+| Reading | yes | felt | Horizon | grand|warm-pad|-|no-perc | 38 | 24 | 8 | 7/12 | 37 | 100 | 5.00/11 | yes | 0 | 0.0090 | 0.028 | 0.00000 | 0.002 | 188 | 438.5 | 0.0087 / 0.042 / true |
+| Nostalgic | | tines | Ember | vibraphone|warm-pad|-|no-perc | 683 | 67 | 10 | 7/12 | 28 | 99 | 7.97/21 | yes | 0 | 0.0189 | 0.075 | 0.00000 | 0.008 | 200 | 423.8 | 0.0195 / 0.081 / true |
+| Hopeful | | felt | Aurora | celesta|warm-pad|warm|shaker/brush | 1441 | 79 | 12 | 7/12 | 22 | 98 | 7.63/21 | yes | 0 | 0.0264 | 0.101 | 0.00001 | 0.012 | 223 | 622.5 | 0.0346 / 0.165 / true |
+| Curious | | pluck | Bloom | harp|glass-pad|pluck|shaker/conga | 2812 | 90 | 11 | 7/12 | 16 | 97 | 6.08/31 | yes | 0 | 0.0333 | 0.144 | 0.00000 | 0.033 | 620 | 1185.3 | 0.0334 / 0.176 / true |
+| Determined | | bass | Cosmos | fm|analog|evolve|kick/hat-closed/boom | 1570 | 57 | 8 | 6/12 | 15 | 98 | 8.54/18 | yes | 0 | 0.0232 | 0.083 | 0.00000 | 0.005 | 104 | 317.0 | 0.0226 / 0.098 / true |
+| Weightless | yes | reed | Abyss | harp|pipe|-|no-perc | 87 | 23 | 14 | 7/12 | 83 | 100 | 6.64/15 | yes | 0 | 0.0217 | 0.061 | -0.00000 | 0.010 | 377 | 623.5 | 0.0217 / 0.099 / true |
+| Rainy | yes | tines | Monsoon | electric|glass-pad|-|no-perc | 147 | 43 | 9 | 7/12 | 131 | 100 | 5.43/16 | yes | 0 | 0.0099 | 0.045 | -0.00001 | 0.010 | 367 | 1387.0 | 0.0100 / 0.065 / true |
+| Oceanic | yes | choir | Tide | harp|glass-pad|-|no-perc | 43 | 26 | 9 | 7/12 | 43 | 100 | 5.60/30 | yes | 0 | 0.0234 | 0.106 | -0.00002 | 0.015 | 357 | 715.8 | 0.0240 / 0.141 / true |
+| Nocturnal | yes | bowl | Abyss | tubular|glass-pad|-|no-perc | 15 | 15 | 6 | 6/12 | 15 | 100 | 4.00/5 | yes | 0 | 0.0110 | 0.038 | 0.00001 | 0.002 | 138 | 269.3 | 0.0089 / 0.043 / true |
+| Sunlit | | pluck | Tide | harp|glass-pad|pluck|kick/shaker/conga | 1944 | 105 | 12 | 7/12 | 24 | 98 | 8.80/16 | yes | 0 | 0.0342 | 0.139 | 0.00000 | 0.057 | 809 | 1592.5 | 0.0354 / 0.180 / true |
+| Mysterious | | glass | Cosmos | fm|glass-pad|-|no-perc | 60 | 36 | 8 | 7/12 | 60 | 100 | 4.91/10 | yes | 0 | 0.0116 | 0.041 | 0.00001 | 0.004 | 310 | 534.5 | 0.0115 / 0.061 / true |
+| Majestic | | choir | Aurora | tubular|drawbar|warm|kick/tom-low/gong | 205 | 40 | 11 | 7/12 | 38 | 100 | 8.08/27 | yes | 0 | 0.0442 | 0.166 | 0.00004 | 0.010 | 171 | 382.2 | 0.0439 / 0.204 / true |
+| Playful | | mallet | Bloom | marimba|warm-pad|pluck|kick/conga/snare/shaker | 3252 | 111 | 12 | 5/12 | 18 | 96 | 7.81/17 | yes | 0 | 0.0310 | 0.154 | -0.00000 | 0.043 | 1067 | 1731.5 | 0.0329 / 0.183 / true |
+| Grounded | yes | bass | Ember | grand|warm-pad|sub|no-perc | 66 | 27 | 11 | 7/12 | 66 | 100 | 6.50/20 | yes | 0 | 0.0125 | 0.040 | 0.00000 | 0.005 | 165 | 334.5 | 0.0131 / 0.063 / true |
+| Solitary | yes | felt | Monsoon | grand|cello|-|no-perc | 61 | 29 | 10 | 5/12 | 61 | 100 | 9.39/21 | yes | 0 | 0.0037 | 0.022 | -0.00000 | 0.003 | 333 | 2067.8 | 0.0058 / 0.068 / true |
+
+## Subdued mood summary
+
+- **Calm** (calm): palette `harp|pipe|-|no-perc`; centroid 298 Hz, RMS 0.0249, ZCR 522.2/s; 90 notes, 84 IOI bins, 7 pitch classes, 34 chord changes; seed variation yes; sustained stable.
+- **Deep Sleep** (deep-sleep): palette `celesta|glass-pad|-|no-perc`; centroid 57 Hz, RMS 0.0200, ZCR 134.3/s; 0 notes, 0 IOI bins, 0 pitch classes, 13 chord changes; seed variation yes; sustained stable.
+- **Dream** (dream): palette `vibraphone|glass-pad|-|no-perc`; centroid 349 Hz, RMS 0.0162, ZCR 788.8/s; 128 notes, 113 IOI bins, 7 pitch classes, 29 chord changes; seed variation yes; sustained stable.
+- **Meditation** (meditation): palette `celesta|strings|-|no-perc`; centroid 70 Hz, RMS 0.0257, ZCR 187.0/s; 20 notes, 20 IOI bins, 4 pitch classes, 17 chord changes; seed variation yes; sustained stable.
+- **Cozy** (cozy): palette `nylon|warm-pad|-|no-perc`; centroid 282 Hz, RMS 0.0111, ZCR 702.2/s; 532 notes, 34 IOI bins, 7 pitch classes, 50 chord changes; seed variation yes; sustained stable.
+- **Melancholy** (melancholy): palette `nylon|cello|-|no-perc`; centroid 254 Hz, RMS 0.0061, ZCR 1408.2/s; 110 notes, 100 IOI bins, 7 pitch classes, 47 chord changes; seed variation yes; sustained stable.
+- **Reading** (reading): palette `grand|warm-pad|-|no-perc`; centroid 188 Hz, RMS 0.0090, ZCR 438.5/s; 38 notes, 37 IOI bins, 7 pitch classes, 24 chord changes; seed variation yes; sustained stable.
+- **Weightless** (weightless): palette `harp|pipe|-|no-perc`; centroid 377 Hz, RMS 0.0217, ZCR 623.5/s; 87 notes, 83 IOI bins, 7 pitch classes, 23 chord changes; seed variation yes; sustained stable.
+- **Rainy** (rainy): palette `electric|glass-pad|-|no-perc`; centroid 367 Hz, RMS 0.0099, ZCR 1387.0/s; 147 notes, 131 IOI bins, 7 pitch classes, 43 chord changes; seed variation yes; sustained stable.
+- **Oceanic** (oceanic): palette `harp|glass-pad|-|no-perc`; centroid 357 Hz, RMS 0.0234, ZCR 715.8/s; 43 notes, 43 IOI bins, 7 pitch classes, 26 chord changes; seed variation yes; sustained stable.
+- **Nocturnal** (nocturnal): palette `tubular|glass-pad|-|no-perc`; centroid 138 Hz, RMS 0.0110, ZCR 269.3/s; 15 notes, 15 IOI bins, 6 pitch classes, 15 chord changes; seed variation yes; sustained stable.
+- **Grounded** (grounded): palette `grand|warm-pad|sub|no-perc`; centroid 165 Hz, RMS 0.0125, ZCR 334.5/s; 66 notes, 66 IOI bins, 7 pitch classes, 27 chord changes; seed variation yes; sustained stable.
+- **Solitary** (solitary): palette `grand|cello|-|no-perc`; centroid 333 Hz, RMS 0.0037, ZCR 2067.8/s; 61 notes, 61 IOI bins, 5 pitch classes, 29 chord changes; seed variation yes; sustained stable.
+
+## Journeys
+
+- First Light (first-light): Sunlit 10m -> Energize 9m -> Curious 8m -> Playful 9m
+- Night Descent (night-descent): Cozy 12m -> Reading 12m -> Calm 12m -> Oceanic 14m -> Nocturnal 18m -> Deep Sleep 18m
+- Rain to Ember (rain-to-ember): Rainy 10m -> Melancholy 12m -> Solitary 12m -> Nostalgic 10m -> Grounded 10m
+- Steady Hours (steady-hours): Focus 15m -> Reading 12m -> Determined 12m -> Hopeful 10m
+- Wide Sky (wide-sky): Mysterious 12m -> Cosmic 14m -> Majestic 12m -> Dream 12m -> Weightless 12m -> Meditation 12m
+
+Result: PASS
+EXIT:0
+
+### Candidate cross-module integration tests (`tests/integration.test.ts`)
+
+Four Node tests cover merged composition/palette/engine rendering bounds for all 24 moods, subdued-mood identity/trace variation, audible bass/percussion/Space-reverb/Energy mapping (including temporarily disabling palette bass/percussion), and journey/identity/mixer-hint/shell wiring against frozen data (single storage key, no second browser storage mechanism, no browser-automation dependency).
+
+### Final candidate pipeline
+
+- `npm run check` (Node v26.3.0, npm 11.19.0): **exit 0** — Prettier clean; Oxlint `--deny-warnings` clean; **111/111 Node tests pass**; strict TypeScript; Vite production build; `scripts/verify.mjs` built worklet lifecycle, offline inventory, service-worker simulation and header/manifest checks pass.
+- `npm audit`: **0 vulnerabilities**. No new dependencies (only the candidate version bump in `package.json`/lockfile).
+- Bundle (`scripts/shell.mjs`): core shell **172,637 / 180,000** gzip bytes (excluding `sw.js`, `social-preview.png` and on-demand optional assets); optional world pack **1,976 / 30,000**; `/licenses.txt` 14,718 gzip bytes cached on demand; worklet 13,363 gzip bytes; service worker version `openvibes-v0.3.0-31a44cb6c7617d27`.
+- `node --experimental-strip-types scripts/audit-v0.3.0.ts`: **PASS** (table above).
+- Trusted/reviewer checks: `diff AGENTS.md CLAUDE.md` identical; `.kovina/experience.json` matches `tests/design.test.ts`; integration diff contains no frozen-file edits (`data.ts`, `environment.ts`, `random.ts`, `session.ts`, `playback.ts`, frozen tests unchanged); saved v0/v1/v2 backups decode identically to the baseline.
+- Not performed: browser automation, screenshots, manual browser interaction, computer-use tools, physical-device tests and subjective listening — owner acceptance remains pending (checklist in `docs/Integration-v0.3.0.md` §11). Production, `main`, tag `v0.2.0` and branch protection were verified unchanged during candidate preparation.

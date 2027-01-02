@@ -2,15 +2,17 @@
 
 **Status:** v0.3.0 integration candidate (2027-01-02). This document records the
 design system, the eight Kovina design disciplines, measured accessibility and
-quality checks, and the unpublished Kovina design brief. It is not a release
-record; v0.2.0 remains the latest official release.
+quality checks, and the published Kovina v1.3.0 design and experience standards.
+It is not a release record; v0.2.0 remains the latest official release.
 
-OpenVibes implements the **published Kovina Standards v1.2.0** (design playbook,
-brand guidelines, navigation, accessibility, performance, PWA and documentation
-standards). The Kovina design and experience revision **v1.3.0 is unpublished**
-and is applied only as a design brief; see
-[Unpublished Kovina design brief](#unpublished-kovina-design-brief-v130-draft).
-No released v1.3.0 compliance is claimed.
+OpenVibes applies the **published Kovina Standards v1.3.0** (released
+2027-01-02, superseding v1.2.0). The application-specific direction is
+[docs/experience/direction.md](experience/direction.md) (`EXP-G10`); the
+application record is committed at
+[`.kovina/experience.json`](../.kovina/experience.json) at adoption level **L0 —
+Recorded** (level null pending founder inspection); see
+[Published Kovina v1.3.0 alignment](#published-kovina-v130-alignment-design-and-experience-standards).
+L1 (Accepted) and L2 (Exemplary) are not claimed.
 
 ## Experience direction (application personality)
 
@@ -34,8 +36,8 @@ library and no continuous CSS loops besides the ambient canvas world.
 
 ## The eight Kovina design disciplines
 
-The eight disciplines of the unpublished Experience Standard are applied as the
-design brief; identifiers are cited for traceability.
+The eight disciplines of the published Experience Standard (v1.3.0) are applied;
+identifiers are cited for traceability.
 
 | Discipline                 | How OpenVibes implements it                                                                                                                                                                                                                                                                               |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,8 +55,8 @@ design brief; identifiers are cited for traceability.
 Tokens are declared once in [`src/tokens.css`](../src/tokens.css), imported at the
 top of [`src/style.css`](../src/style.css). Colour roles live with their theme
 selectors in `style.css` so each palette is designed on its own surface. The
-expanded experience stylesheet (`src/experience.css`, owned by Agent 5) uses these
-tokens and classes and never redefines them.
+experience stylesheet (`src/experience.css`) uses these tokens and classes and
+never redefines them.
 
 ### Colour palettes
 
@@ -157,17 +159,16 @@ range of NAVIGATION_STANDARD §4.1).
   bottom insets, status/alert strips, skip link, update notice and the immersive
   control bar all consume `env(safe-area-inset-*)`. Insets fall back to zero in a
   desktop tab; in standalone they respect notch, status bar, home indicator and
-  rounded corners once the shell declares `viewport-fit=cover` (see handoff note
-  below).
+  rounded corners once the shell declares `viewport-fit=cover` (declared in
+  `index.html`).
 - **Standalone presentation (`EXP-W1`):** no browser chrome or back chrome is
   assumed; the five destinations are the navigation; the app launches directly
-  to Listen; install guidance is contextual and must be hidden when already
-  installed (Shell/UI boundary owned by Agent 5).
+  to Listen; install guidance is contextual and hidden when already installed.
 - **Layering:** header `z-index: 4` in the mobile layout, bottom nav `5`, update
   notice `6`, skip link `20`; status and error asides stick at the top of the
   flow. Dialogs use native `<dialog>` with focus trap, Escape and backdrop.
 
-**Routing deviation (published v1.2.0):** the five primary surfaces remain
+**Routing deviation (published standards):** the five primary surfaces remain
 state-based views without URL routes or history entries (documented deviation 3
 in `AGENTS.md`); `/privacy`, `/terms` and `/404` are static pages. No URL change
 was introduced in v0.3.0.
@@ -267,9 +268,11 @@ and user-initiated; there are no separate UI sound effects.
 
 - **No autoplay:** the app starts silent; Play is an explicit gesture; reload,
   launch and navigation never start audio (`EXP-S3`).
-- **Synthesis:** the nine voices, drones, pulses and 14 environmental layers are
+- **Synthesis:** the nine legacy voices, 16 color/pad instruments, four bass
+  voices, ten percussion voices, drones, pulses and 14 environmental layers are
   produced by the local AudioWorklet DSP engine; no samples, recordings or
-  remote models (`EXP-S1`).
+  remote models (`EXP-S1`). Rhythmic moods carry bass and percussion; quiet and
+  restorative moods remain percussion-free (`docs/Audio.md`).
 - **Control:** persistent master volume and mute with a remembered previous
   level; sleep timer with fade; Low power mode; playback state is always
   mirrored in text and transport controls (`EXP-S5`).
@@ -285,16 +288,16 @@ and user-initiated; there are no separate UI sound effects.
 - Launch opens directly to the Listen view with the restored library; no tour,
   splash marketing or landing page (`EXP-W3`).
 - Local library and preferences persist in `localStorage` (`openvibes`, schema
-  v2 with v1 migration); offline after first successful load.
+  v2 with v1 migration); offline after first successful load. `/licenses.txt`
+  (the GPL and third-party notices) is cached on demand when first opened, not precached with the core shell.
 - Updates wait for the explicit **Apply update and reload** action or tab
   closure; playback is never interrupted by an automatic reload (`EXP-W14`,
-  `EXP-X24`). The v0.3.0 draft's safe-boundary auto-update is not adopted while
+  `EXP-X24`). The v1.3.0 PWA §8 safe-boundary auto-update is not adopted while
   playback is an active task; the explicit flow is kept as the owner-accepted
   v0.2.0 behaviour.
 - Install guidance is contextual and non-disruptive (Settings install control,
   native prompt when offered); no first-visit pop-up, no gating, no new storage
-  keys. Hiding the control when running standalone is wired by the shell (see
-  handoff note).
+  keys. The control is hidden when running standalone or installed.
 - **Honest limitations** (accepted for v0.2.0, unchanged): system previous/next
   mood controls are unreliable on iOS; tapping the active lock-screen media
   player does not reopen OpenVibes; Firefox has no Media Session; iPhone PWA
@@ -306,10 +309,12 @@ and user-initiated; there are no separate UI sound effects.
 
 - **Visible focus:** `:focus-visible { outline: 3px solid var(--mint);
 outline-offset: 3px; }` on every interactive element; no rule removes outlines
-  (`outline: none` appears nowhere in the stylesheets).
+  (`outline: none` appears nowhere in the stylesheets). The skip link is a
+  44 px target with horizontal safe-area inset and reveals on focus.
 - **Keyboard:** all destinations, transport, sliders, dialogs and details are
   native controls in logical order; dialogs are native `<dialog>` with focus
-  trap, Escape and focus restoration; the skip link reaches `#main`.
+  trap, Escape and focus restoration; the skip link reaches `#main` and is a
+  44 px target with horizontal safe-area inset.
 - **Screen readers:** meaningful `aria-label`s on icon-only controls, roles
   `status` (polite) and `alert` (assertive), `aria-current="page"` on the active
   destination, `aria-pressed` on toggles, visible labels paired with controls.
@@ -324,8 +329,11 @@ outline-offset: 3px; }` on every interactive element; no rule removes outlines
   the contrast table), `prefers-reduced-transparency: reduce` (opaque dialog
   backdrop and immersive bar).
 - **Static and audio-only:** `.still` (Static motion, Static display, Low power,
-  stopped) removes motion; Audio-only replaces the world with a quiet spacer;
-  the interface and audio remain fully usable without graphics.
+  stopped) removes motion while pressed colour/brightness feedback remains
+  (`filter: brightness(0.88)` on primary and solid buttons); Audio-only omits
+  the world canvas entirely; the interface and audio remain fully usable without
+  graphics. Interactive rows and mood cards keep ≥ 12 px spacing on coarse
+  pointers.
 
 ## Performance
 
@@ -336,10 +344,12 @@ outline-offset: 3px; }` on every interactive element; no rule removes outlines
 - Ambient work is bounded: canvas pixel caps and 24/12 fps limits in
   `World.tsx`, paused on hidden, stopped in static/reduced-motion/low-power.
 - Budgets (`scripts/shell.mjs`): core shell ≤ 180,000 gzip bytes excluding
-  `sw.js` and `social-preview.png`; optional world pack ≤ 30,000. Measured on
-  the design branch: core **173,703** bytes (+1,148 over the 172,555 baseline;
-  headroom 6,297); optional pack **1,977** bytes. The increase is the token
-  sheet, safe-area/platform rules, motion rules and accessibility palettes.
+  `sw.js`, `social-preview.png` and on-demand optional assets (`/assets/scenes-*`
+  world pack and `/licenses.txt`); optional world pack ≤ 30,000. Measured on
+  the integrated v0.3.0 candidate: core **172,637** bytes, optional world pack
+  **1,976** bytes, `/licenses.txt` 14,718 gzip bytes cached on demand. The
+  design contribution is the token sheet, safe-area/platform rules, motion
+  rules and accessibility palettes.
 
 ## Measurable checks
 
@@ -356,8 +366,9 @@ Automated, Node-only verification (`npm run check`) runs
 - computed WCAG contrast ratios for all six palettes (dark, light, dim,
   high-contrast dark, high-contrast light, high-contrast dim);
 - `AGENTS.md` byte-identical to `CLAUDE.md`;
-- `docs/Design.md` labels the v1.3.0 brief as unpublished with its branch and
-  commit and makes no compliance claim; every token named here is defined in CSS;
+- `docs/Design.md` records the published v1.3.0 provenance, adoption level and
+  exceptions, stays consistent with `.kovina/experience.json`, and makes no
+  L1/L2 compliance claim; every token named here is defined in CSS;
 - relative documentation links and heading anchors resolve across README,
   AGENTS/CLAUDE, CONTRIBUTING and this document.
 
@@ -368,91 +379,88 @@ this agent. Browser, physical-device and owner acceptance checks remain in
 checklist in [Integration-v0.3.0.md](Integration-v0.3.0.md) §11, and are pending
 the owner.
 
-## Unpublished Kovina design brief (v1.3.0 draft)
+## Published Kovina v1.3.0 alignment (design and experience standards)
 
-**Provenance.** The Kovina design and experience revision **v1.3.0 is an
-unpublished draft**. It exists only on branch `standards/design-experience-1.3`
-at commit `1a97d2324915f81f65cb7aee73284e054cbbebf8` in the kovina worktree
-`/home/spars/repos/kovina-standards-work`; it is **not merged** into kovina
-`main`, has **no release or tag**, and is **not published**. The published
-Kovina standards remain **v1.2.0**. The draft adds
+**Provenance.** Kovina Standards **v1.3.0** were published on **2027-01-02**
+(`standards/VERSION.md`, `standards/manifest.json` in the canonical
+`sparshsam/kovina` repository; release integrated on `main`), superseding
+v1.2.0. The design and experience content was developed on
+`standards/design-experience-1.3`
+(`1a97d2324915f81f65cb7aee73284e054cbbebf8`) and released in the integrated
+v1.3.0 set. The published standards add
 `foundational/EXPERIENCE_STANDARD.md` (eight disciplines `EXP-D1`–`EXP-D8`,
 personality, prohibitions `EXP-X1`–`EXP-X24`, acceptance criteria
 `EXP-A1`–`EXP-A22`, `EXP-A-NO-OFFSET`), `shared/MOTION_INTERACTION_STANDARD.md`
-(motion hierarchy, canonical tokens `EXP-MT*`, interaction defaults
-`EXP-MD1`–`EXP-MD10`, principles, sound, mathematics, technology hierarchy),
-`process/EXPERIENCE_GOVERNANCE.md` (L0/L1/L2 adoption, `.kovina/experience.json`
-record, exceptions), `process/EXPERIENCE_REGRESSION_TESTING.md`, the
-Design Lab specification and the acceptance template; it revises
-`DESIGN_PLAYBOOK.md` §12, `PWA_STANDARD.md` §6/§8/§13, `ACCESSIBILITY_STANDARD.md`
-§8, `PERFORMANCE_STANDARD.md` §4, `NAVIGATION_STANDARD.md` and
-`TESTING_STANDARD.md`.
+(motion hierarchy, canonical tokens `EXP-MT1`–`EXP-MT6`, ambient procedural
+motion `EXP-MT7`–`EXP-MT9`, interaction defaults `EXP-MD1`–`EXP-MD10`,
+principles, sound, mathematics, technology hierarchy),
+`process/EXPERIENCE_GOVERNANCE.md` (L0–L2 adoption, `.kovina/experience.json`,
+exceptions), `process/EXPERIENCE_REGRESSION_TESTING.md`, the Design Lab
+specification (deferred, not built), the acceptance template and the collection
+standard; it revises `DESIGN_PLAYBOOK.md` §12, `PWA_STANDARD.md` §6/§8/§13,
+`ACCESSIBILITY_STANDARD.md` §8, `PERFORMANCE_STANDARD.md` §4,
+`NAVIGATION_STANDARD.md` and `TESTING_STANDARD.md`.
 
-**Adoption level: L0 — Recorded.** OpenVibes records the brief, applies the
-compatible refinements above, keeps the canonical motion defaults unadjusted
-(except the recorded `--motion-error` addition) and records the exceptions and
-pending evidence below. L1 (Accepted) is **not** claimed: it requires every
-applicable criterion at its minimum verification tier including browser (tier 2)
-and physical-device (tier 3/4) checks, which this agent is not authorised to
-perform; owner acceptance remains pending in the v0.3.0 candidate checklist.
-The L2 (Exemplary) level is not claimed. The `.kovina/experience.json` record
-file is not created in v0.3.0 feature work (not in the file ownership matrix);
-the record content is this section. When v1.3.0 is published, reconcile this
-document against the final text.
+**Adoption level: L0 — Recorded.** The application record is committed at
+[`.kovina/experience.json`](../.kovina/experience.json) (`archetype:
+installed-pwa`, `standards_version: 1.3.0`, `level: null`, direction reference
+[`docs/experience/direction.md`](experience/direction.md),
+motion token stance, sound stance, criteria recorded `unavailable` with
+procedures, no approved exceptions). The founder grants L1/L2 after inspection
+(`EXP-G1`, `EXP-G2`); no level is raised by an agent. The prohibited-pattern
+review (`EXP-X1`–`EXP-X24`) found none of the prohibited generic-design or
+experience patterns in the reviewed CSS and UI; automated tier-1 evidence is in
+`tests/design.test.ts`, and the remaining items are listed in the table below.
 
 **Compatible refinements applied in v0.3.0:** canonical motion tokens and
-category map; press-scale interaction default (`EXP-MD2`); scale/opacity
-entrances for dialogs and update banner (`EXP-MD1`); single validation shake on
-the error region (`EXP-MD3`); theme-switch suppression rule (`EXP-MD7`);
-reduced-motion collapse (`EXP-MT4`); ambient motion separated, paused when
-hidden and switchable off (`EXP-MT7`–`EXP-MT9`); `prefers-contrast: more` and
-`prefers-reduced-transparency: reduce` support; safe-area handling (`EXP-W4`);
-platform-aware navigation and coarse-pointer bottom navigation; honest haptics
-(`EXP-W21`); contextual install guidance and explicit update flow preserved
-(new PWA §6 and §8 wording); tabular numerals (`EXP-D1.3`); explicit `:active`
-press feedback on contact; no decorative gradients or glass (`EXP-X3`/`X4`).
+category map; press-scale interaction default (`EXP-MD2`) with colour/brightness
+press feedback preserved when scale is suppressed; scale/opacity
+entrances for dialogs and update banner (`EXP-MD1`); the standard's 360 ms
+validation shake (`EXP-MD3`, `--motion-error`); theme-switch suppression
+(`EXP-MD7`); reduced-motion collapse (`EXP-MT4`); ambient motion separated,
+paused when hidden and switchable off (`EXP-MT7`–`EXP-MT9`);
+`prefers-contrast: more` and `prefers-reduced-transparency: reduce`; safe-area
+handling with `viewport-fit=cover` (`EXP-W4`/`W6`/`W7`); platform-aware
+navigation and coarse-pointer bottom navigation; honest haptics (`EXP-W21`);
+contextual install guidance hidden when installed (`EXP-W22`); explicit update
+flow preserved to protect playback; tabular numerals (`EXP-D1.3`); explicit
+`:active` press feedback on contact; no decorative gradients or glass.
 
-**Exceptions, non-applicable requirements and pending items** (draft
-governance §6 format; draft only, not approved exceptions against a released
-standard):
+**Recorded exceptions, non-applicable requirements and pending evidence**
+(pending founder review; no exception is claimed as approved):
 
-| Item                                                                                            | Draft requirement(s)                  | Status / reason                                                                                                                                                                                                                                |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Validation shake token `--motion-error: 360ms` and use of `--motion-ease-standard`              | `EXP-MD3` (duration fixed), `EXP-MT2` | Recorded token addition; canonical defaults unchanged                                                                                                                                                                                          |
-| Multi-step directional transitions                                                              | `EXP-MD4`                             | Not applicable: five peer destinations, no sequential flow or slide direction; view switch stays instant                                                                                                                                       |
-| Accordion intrinsic-size interpolation                                                          | `EXP-MD5`                             | Not applicable: native `<details>` disclosure with native semantics; no measured-height animation added                                                                                                                                        |
-| Custom tooltip system                                                                           | `EXP-MD8`                             | Not applicable: no custom tooltips; native labels and accessible names carry information; nothing is hover-only                                                                                                                                |
-| Flicks, drags and carousel boundaries                                                           | `EXP-MD9`, `EXP-MD10`                 | Not applicable: no custom drag/carousel; sliders are native range inputs                                                                                                                                                                       |
-| Theme-switch class wiring                                                                       | `EXP-MD7`                             | CSS suppression rule provided; adding `.theme-switching` at the palette paint boundary is a shell change outside Agent 1's file ownership (handoff to Agent 5). No CSS transition is defined on the palette roots.                             |
-| `viewport-fit=cover` and `interactive-widget=resizes-content` in `index.html`                   | `EXP-W4`, `EXP-W6`, `EXP-W7`          | Safe-area and dynamic-viewport CSS is in place; the viewport meta is Agent 5-owned (`index.html`). Until it declares `viewport-fit=cover`, `env(safe-area-inset-*)` resolves to 0 in standalone. Requested in the PR contract change requests. |
-| Hiding the install control when already installed                                               | `EXP-W22`                             | Shell/UI change owned by Agent 5 (`main.tsx`/install decisions); CSS and standards note prepared.                                                                                                                                              |
-| Safe-boundary automatic update with draft restoration                                           | PWA §8 (draft)                        | Not adopted: the owner-accepted v0.2.0 explicit "Apply update and reload" flow is preserved so playback is never interrupted; existing tabs are protected. Recorded as an exception against the draft wording.                                 |
-| Optical body size 15 px (0.9375 rem)                                                            | DESIGN_PLAYBOOK guidance (16 px)      | Deliberate ambient-density choice from v0.2.0; 15 px Inter on 1.5 line height exceeds the 12 px accessible minimum; no text is below 12 px. Recorded.                                                                                          |
-| Screen-reader, physical-device, battery, safe-area, 200–400% zoom and real-browser verification | `EXP-A1`–`EXP-A22` (tiers 2–4)        | Pending owner testing; procedures in QA.md, QA-iOS-Playback.md and Integration-v0.3.0.md §11. Not claimed.                                                                                                                                     |
-| Formal v1.3.0 compliance                                                                        | Experience Standard                   | Not claimed — v1.3.0 is unpublished; published v1.2.0 remains the formal baseline.                                                                                                                                                             |
+| Item                                                                                            | Requirement(s)                   | Status / reason                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Multi-step directional transitions                                                              | `EXP-MD4`                        | Not applicable: five peer destinations, no sequential flow; view switch stays instant                                                                                                                                                                                                      |
+| Accordion intrinsic-size interpolation                                                          | `EXP-MD5`                        | Deliberate omission: the Mixer disclosure is a native `<details>` element that opens instantly with native semantics; no measured-height interpolation is added (reduced-motion safe)                                                                                                      |
+| Custom tooltip system                                                                           | `EXP-MD8`                        | Not applicable: native labels and accessible names; nothing hover-only                                                                                                                                                                                                                     |
+| Flicks, drags and carousel boundaries                                                           | `EXP-MD9`, `EXP-MD10`            | Not applicable: native range inputs; no custom drag or carousel                                                                                                                                                                                                                            |
+| Safe-boundary automatic update with draft restoration                                           | PWA §8                           | Not adopted: the owner-accepted v0.2.0 explicit "Apply update and reload" flow is preserved so playback is never interrupted; applying while playing or in a dialog asks for confirmation (`EXP-X24`); there is no cross-tab busy handshake — other tabs load the new build on next reload |
+| Optical body size 15 px (0.9375 rem)                                                            | DESIGN_PLAYBOOK guidance (16 px) | Deliberate ambient-density choice from v0.2.0; 12 px accessible minimum holds everywhere                                                                                                                                                                                                   |
+| Skip-link reveal animates `top` (240 ms)                                                        | `EXP-D2` compositor preference   | Disclosed as the single layout-property motion (Performance section); removed under reduced motion and `.still`; focus state stays visible without motion                                                                                                                                  |
+| Screen-reader, physical-device, battery, safe-area, 200–400% zoom and real-browser verification | `EXP-A1`–`EXP-A22` (tiers 2–4)   | Pending owner testing; recorded `unavailable` with procedures in `.kovina/experience.json`, `docs/QA.md`, `docs/QA-iOS-Playback.md` and `docs/Integration-v0.3.0.md` §11                                                                                                                   |
+| L1/L2 adoption level                                                                            | Experience Governance §4         | Not claimed; record level is null until the founder grants it after inspection                                                                                                                                                                                                             |
 
-## Published v1.2.0 compliance and documented deviations
+## Published standards compliance and documented deviations
 
-The published **Kovina Standards v1.2.0** remain the formal baseline. Design,
-repository, PWA and accessibility deviations are listed in `AGENTS.md`
-(`CLAUDE.md`): non-immediate service-worker activation; English-only
-localization; state-based views without URL routes and no in-app footer legal
-strip; replace-on-import data policy; no browser automation in CI; Node-coverage
-only; preserved baseline branch name; and the two accepted v0.2.0 iOS
-limitations. This document adds no new v1.2.0 deviation.
+The published **Kovina Standards v1.3.0** are the formal baseline (v1.2.0
+superseded). Repository, PWA and accessibility deviations inherited from v0.2.0
+are listed in `AGENTS.md` (`CLAUDE.md`): user-applied service-worker activation;
+English-only localization; state-based views without URL routes and no in-app
+footer legal strip; replace-on-import data policy; no browser automation in CI;
+Node-coverage only; preserved baseline branch name; and the two accepted v0.2.0
+iOS limitations. This document adds no new deviation beyond the recorded
+exceptions above. Offline `/licenses.txt` is cached on demand when first opened rather than
+precached (the legal text remains available online and offline after first
+view).
 
-## Shared UI handoff (Agent 5)
+## Integration notes
 
-- **Tokens ready for `src/experience.css`:** `--bg`, `--ink`, `--muted`,
-  `--line`, `--mint`, `--accent`, the type/spacing/radius/focus/target tokens
-  and the motion tokens in `src/tokens.css`; `.theme-switching`, `.still`,
-  `.hidden`, `.pill`, `.solid`, `.row`, `.collection`, `.hint` and the alert
-  status classes behave as described above. Do not redefine tokens or edit
-  `style.css`/`tokens.css`.
-- **Shell requests (Agent 5-owned files, not edited by Agent 1):** add
-  `viewport-fit=cover, interactive-widget=resizes-content` to the viewport meta
-  in `index.html` (and keep `color-scheme: dark light` / theme-color handling)
-  so the safe-area CSS takes effect in standalone; add `.theme-switching` for
-  one paint around a palette change if the shell adopts `EXP-MD7`; hide the
-  install control when `display-mode: standalone` matches
-  (`EXP-W22`). Recorded in the PR as contract change requests for Agent 6.
+The design handoff items were implemented on the merged v0.3.0 candidate:
+`index.html` declares `viewport-fit=cover`, `interactive-widget=resizes-content`
+and `color-scheme: dark light`; the shell
+applies `.theme-switching` for one paint at palette changes and hides install
+controls when standalone or installed; `src/experience.css` consumes the tokens
+and classes from `src/tokens.css`/`src/style.css` without redefining them.
+Browser, safe-area, screen-reader, zoom and appearance checks remain owner QA
+(`docs/Integration-v0.3.0.md` §11).

@@ -1,0 +1,134 @@
+{
+  "schema": "kovina.experience/1",
+  "archetype": "installed-pwa",
+  "level": null,
+  "standards_version": "1.3.0",
+  "direction": "docs/experience/direction.md",
+  "motion": {
+    "tokens": "declared",
+    "set": "canonical"
+  },
+  "sound": "off-by-default",
+  "criteria": {
+    "EXP-A1": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Install to the home screen on a physical iPhone and exercise primary flows (docs/QA-iOS-Playback.md)."
+    },
+    "EXP-A2": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Exercise primary flows in Safari on a physical iOS device (docs/QA.md, docs/QA-iOS-Playback.md)."
+    },
+    "EXP-A3": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Exercise the candidate in the declared desktop browsers (docs/QA.md)."
+    },
+    "EXP-A4": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Verify press feedback begins on contact with no missed taps on a physical touch device."
+    },
+    "EXP-A5": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Interrupt and reverse entrances on a real browser and inspect resulting state."
+    },
+    "EXP-A6": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Complete every action with keyboard only and verify visible focus and order (docs/QA.md T13)."
+    },
+    "EXP-A7": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Complete primary flows with VoiceOver, TalkBack or NVDA and verify names and announcements."
+    },
+    "EXP-A8": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Enable system reduced motion and verify the application honours it (docs/QA.md T15)."
+    },
+    "EXP-A9": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Inspect light, dark and system appearances in a browser (docs/QA.md A04)."
+    },
+    "EXP-A10": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Verify notch, home indicator, status bar and rounded corners on physical devices."
+    },
+    "EXP-A11": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Open text and search fields on a physical device and verify keyboard behaviour."
+    },
+    "EXP-A12": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Install, enable airplane mode and launch the cached application (docs/QA.md T10)."
+    },
+    "EXP-A13": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Reload, close and relaunch the installed app and verify state restoration (docs/QA.md T06)."
+    },
+    "EXP-A14": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Serve an updated build, apply the update explicitly and verify no stale assets or interrupted work."
+    },
+    "EXP-A15": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Measure frame budget and interaction latency on target devices."
+    },
+    "EXP-A16": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Run matched idle, full and low-power sessions on device and record battery and thermals (docs/QA.md T21)."
+    },
+    "EXP-A17": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Inspect typography, spacing, colour and motion discipline at every breakpoint and both themes."
+    },
+    "EXP-A18": {
+      "result": "unavailable",
+      "tier": 2,
+      "procedure": "Verify tabular numerals and absence of reflow or digit jitter on live values."
+    },
+    "EXP-A19": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Check horizontal and vertical gestures on physical devices against OS navigation gestures."
+    },
+    "EXP-A20": {
+      "result": "unavailable",
+      "tier": 3,
+      "procedure": "Exercise the declared platform matrix on real hardware."
+    },
+    "EXP-A21": {
+      "result": "unavailable",
+      "tier": 4,
+      "procedure": "Founder review against Experience Standard \u00a75 and prohibited patterns."
+    },
+    "EXP-A22": {
+      "result": "unavailable",
+      "tier": 4,
+      "procedure": "Founder uses the release on a physical device and accepts it."
+    }
+  },
+  "craft": null,
+  "inspected": null,
+  "exceptions": [],
+  "prohibited_pattern_scan": {
+    "reviewed": "2027-01-02",
+    "requirements": "EXP-X1\u2013EXP-X24",
+    "result": "no prohibited pattern found in reviewed CSS/UI",
+    "evidence": "docs/Design.md#published-kovina-v130-alignment-design-and-experience-standards; tests/design.test.ts"
+  },
+  "notes": "Level null: L0 Recorded pending founder inspection; L1/L2 not claimed. Criteria are unavailable until performed at or above the required verification tier; owner acceptance is pending."
+}
