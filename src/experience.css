@@ -1,0 +1,23 @@
+/* Experience refinements imported after style.css. Uses the existing design
+   tokens and class names with fallbacks; no token redefinitions or global
+   resets. Agent 1's style.css already applies safe-area padding to the header,
+   navigation, panels, footer and notices; experience.css covers the
+   immersive dialog and experience-only surfaces. */
+
+.immersive {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.audio-only main.listen section {
+  margin-top: max(24px, 6dvh);
+}
+article button span {
+  display: block;
+  text-align: left;
+}
+article button small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  margin: 2px 0 0;
+}
