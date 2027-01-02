@@ -1,0 +1,58 @@
+/* Experience refinements imported after style.css. Uses existing design tokens
+   and class names with fallbacks; no token redefinitions or global resets.
+   Shell safe-area insets mirror the values used by style.css so this branch
+   behaves correctly on its own and stays consistent when merged with the
+   design branch's style.css/tokens.css. */
+
+.immersive .row {
+  bottom: calc(3% + env(safe-area-inset-bottom));
+  flex-wrap: wrap;
+  max-width: min(
+    94%,
+    calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px)
+  );
+}
+.audio-only main.listen section {
+  margin-top: max(24px, 6dvh);
+}
+article button span {
+  display: block;
+  text-align: left;
+}
+article button small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  margin: 2px 0 0;
+}
+.journey-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  margin: var(--space-2, 8px) 0;
+}
+.journey-active progress {
+  flex: 1 1 140px;
+  accent-color: var(--mint, #b6f6dc);
+}
+.journeys article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1, 4px);
+  padding: var(--space-3, 12px) 0;
+}
+.journeys article small {
+  color: var(--muted, #abb4b4);
+  font-size: var(--text-small, 0.8125rem);
+}
+.journeys article p {
+  margin: var(--space-1, 4px) 0 var(--space-2, 8px);
+  font-size: var(--text-small, 0.8125rem);
+}
+.related {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3, 12px);
+}

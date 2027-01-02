@@ -1,7 +1,17 @@
-import { strike } from "./instruments.ts";
+import { strike, voiceTail } from "./instruments.ts";
+import { instrument, instrumentTail } from "./dsp-instruments.ts";
+import type { InstrumentId } from "./dsp-instruments.ts";
+import { bass as bassSound, bassTail } from "./dsp-bass.ts";
+import type { BassId } from "./dsp-bass.ts";
+import { percussion } from "./dsp-percussion.ts";
+import type { PercussionId } from "./dsp-percussion.ts";
+import { paletteAt } from "./dsp-arrangements.ts";
+import type { PercussionKit } from "./dsp-arrangements.ts";
+import { Reverb } from "./dsp-effects.ts";
 import { random } from "./random.ts";
 import { resolve, approach } from "./environment.ts";
 import { Score, hz, moods, layers } from "./score.ts";
+import type { Mood } from "./score.ts";
 import { derive } from "./random.ts";
 import { Nature, sine } from "./nature.ts";
 import { defaults } from "./data.ts";
@@ -10,6 +20,13 @@ export function envelope(seconds: number, minutes: number, fade: number) {
     ? Math.min(1, Math.max(0, (minutes * 60 - seconds) / fade))
     : 1;
 }
+type ExpandedMood = Mood & {
+  instrument?: InstrumentId;
+  accent?: InstrumentId | false;
+  pad?: InstrumentId | false;
+  bass?: BassId | false;
+  percussion?: PercussionKit | false;
+};
 const pitches = Array.from({ length: 128 }, (_, n) => hz(n));
 export class Engine {
   rate;
@@ -51,6 +68,35 @@ export class Engine {
   index = 0;
   mood = -1;
   blend = 0;
+  caps = new Float64Array(9);
+  tints = new Uint8Array(9);
+  slotTail = 16;
+  colorTail = 0;
+  bassTailValue = 0;
+  lead: InstrumentId | undefined = undefined;
+  colorId: InstrumentId | false | undefined = undefined;
+  padId: InstrumentId | false | undefined = undefined;
+  bassId: BassId | false | undefined = undefined;
+  kit: PercussionId[] | undefined = undefined;
+  pattern = "";
+  padPhase = new Float64Array(3);
+  padFreq = new Float64Array(3);
+  padAge = 0;
+  bassPhase = new Float64Array(2);
+  bassFreq = new Float64Array(2);
+  bassAge = new Float64Array(2).fill(20);
+  bassVel = new Float64Array(2);
+  bassCap = new Float64Array(2).fill(16);
+  bassSlot = 0;
+  bassBeat = -1;
+  lastChord = -1;
+  percId: (PercussionId | "")[] = ["", "", "", "", "", "", "", ""];
+  percAge = new Float64Array(8).fill(99);
+  percVel = new Float64Array(8);
+  percSeed = new Int32Array(8);
+  percSlot = 0;
+  percStep = -1;
+  reverb;
   constructor(rate: number, seed: number) {
     this.rate = rate;
     this.seed = seed;
@@ -60,9 +106,19 @@ export class Engine {
       (_, i) => new Nature(derive(seed, "nature/" + layers[i]), rate),
     );
     this.delay = new Float32Array(Math.floor(rate * 0.337));
+    this.reverb = new Reverb(rate);
   }
   tone(i: number, f: number) {
     return sine((this.phase[i] += f / this.rate));
+  }
+  hitBass(f: number, v: number) {
+    this.bassSlot = (this.bassSlot + 1) % 2;
+    const s = this.bassSlot;
+    this.bassPhase[s] = 0;
+    this.bassFreq[s] = f;
+    this.bassAge[s] = 0;
+    this.bassVel[s] = v;
+    this.bassCap[s] = Math.max(1, (0.42 * this.rate) / f);
   }
   sample() {
     const { current: c, eco, volume, minutes, fade } = this.state,
@@ -104,6 +160,35 @@ export class Engine {
       this.tails.fill(0);
       this.previousTone.fill(0);
       this.freq.fill(0);
+      const plan = moods[Math.max(0, c.mood)] as ExpandedMood,
+        palette = paletteAt(c.mood),
+        perc = plan.percussion !== undefined ? plan.percussion : palette?.perc;
+      this.lead = plan.instrument;
+      this.colorId = plan.accent !== undefined ? plan.accent : palette?.color;
+      this.padId = plan.pad !== undefined ? plan.pad : palette?.pad;
+      this.bassId = plan.bass !== undefined ? plan.bass : palette?.bass;
+      this.kit = perc ? perc.kit : undefined;
+      this.pattern = perc ? perc.pattern : "";
+      this.slotTail = this.lead
+        ? instrumentTail(this.lead)
+        : voiceTail(plan.voice);
+      this.colorTail = this.colorId ? instrumentTail(this.colorId) : 0;
+      this.bassTailValue = this.bassId ? bassTail(this.bassId) : 0;
+      this.tints.fill(0);
+      this.padAge = 0;
+      this.padPhase.fill(0);
+      for (let j = 0; j < 3; j++)
+        this.padFreq[j] = pitches[this.score.notes[j]];
+      this.bassAge.fill(20);
+      this.bassPhase.fill(0);
+      this.bassFreq.fill(0);
+      this.bassVel.fill(0);
+      this.bassSlot = 0;
+      this.bassBeat = -1;
+      this.percAge.fill(99);
+      this.percId.fill("");
+      this.percStep = -1;
+      this.lastChord = -1;
     }
     const m = moods[Math.max(0, this.mood)];
     for (let i = 0; i < 6; i++)
@@ -137,7 +222,62 @@ export class Engine {
             : ["felt", "tines", "bowl", "choir"].includes(m.voice)
               ? 2
               : 1);
+        this.caps[this.slot] = Math.max(
+          1,
+          (0.42 * this.rate) / this.bells[this.slot],
+        );
         this.ages[this.slot] = 0;
+        this.tints[this.slot] = this.score.beat % 3 === 0 ? 1 : 0;
+      }
+      // Gain staging: bass and percussion must remain audible against the
+      // layered pad/lead mix (integration review 2027-01-02 raised the old
+      // 0.095 bass / double-pulse-scaled 0.09 percussion levels, which fell
+      // below the effective-change threshold on soft rhythmic moods).
+      const bassId = this.bassId,
+        bassLevel = (bassId === "sub" ? 0.09 : 0.18) * (0.5 + 0.5 * env.energy);
+      if (bassId && this.score.step !== this.lastChord)
+        this.hitBass(
+          pitches[this.score.notes[0] - 12],
+          bassLevel * (0.78 + 0.22 * density),
+        );
+      this.lastChord = this.score.step;
+      if (bassId && bassId !== "sub" && m.bpm && m.pulse > 0) {
+        const beat = Math.floor((this.clock * m.bpm) / 60);
+        if (beat !== this.bassBeat) {
+          this.bassBeat = beat;
+          if (!(beat % 2))
+            this.hitBass(
+              pitches[this.score.notes[0] - 12],
+              bassLevel * (0.55 + 0.45 * m.pulse),
+            );
+        }
+      }
+      const kit = this.kit;
+      if (kit && m.bpm && m.pulse > 0 && this.pattern) {
+        const step = Math.floor((this.clock * m.bpm * 2) / 60);
+        if (step !== this.percStep) {
+          this.percStep = step;
+          const len = this.pattern.length;
+          const ch = this.pattern[step % len];
+          if (ch !== ".") {
+            const id = kit[ch.charCodeAt(0) - 48];
+            if (id) {
+              this.percSlot = (this.percSlot + 1) % 8;
+              const sl = this.percSlot;
+              this.percId[sl] = id;
+              this.percAge[sl] = 0;
+              this.percVel[sl] =
+                (step % 8 === 0 ? 1 : 0.72) *
+                (0.5 + 0.5 * m.pulse) *
+                (0.7 + 0.3 * env.energy) *
+                (0.55 + 0.45 * env.energy) *
+                (0.65 + 0.35 * density) *
+                0.5;
+              this.percSeed[sl] =
+                (Math.imul(step + 1, 2654435761) ^ (this.seed + c.seed)) | 0;
+            }
+          }
+        }
       }
     }
     let sum = 0,
@@ -167,19 +307,91 @@ export class Engine {
                 sine(this.phase[j] * 2 + motion * wave)) *
             (j ? 0.09 + 0.12 * density : 0.23);
         }
+        const bright = 0.5 + env.energy,
+          lead = this.lead,
+          colorId = this.colorId,
+          colorGain = 0.22 * (0.6 + 0.4 * env.energy);
         for (let j = 0; j < 9; j++) {
           const age = (this.ages[j] += dt);
-          if (age < 16) {
+          if (age < this.slotTail) {
             this.attackPhase[j] += dt * this.bells[j];
+            let tone = lead
+              ? instrument(lead, this.attackPhase[j], age, bright, this.caps[j])
+              : strike(m.voice, this.attackPhase[j], age, bright);
+            if (!lead && colorId && this.tints[j] && age < this.colorTail)
+              tone +=
+                colorGain *
+                instrument(
+                  colorId,
+                  this.attackPhase[j],
+                  age,
+                  bright,
+                  this.caps[j],
+                );
             this.previousTone[j] =
               this.tails[j] * Math.max(0, 1 - age * 120) +
               this.strength[j] *
                 0.46 *
                 (0.32 + env.presence) *
                 (0.72 + 0.56 * env.energy) *
-                strike(m.voice, this.attackPhase[j], age, 0.5 + env.energy) *
+                tone *
                 Math.min(1, (16 - age) * 10);
-            x += this.previousTone[j];
+          } else this.previousTone[j] = 0;
+          x += this.previousTone[j];
+        }
+        const padId = this.padId;
+        if (padId) {
+          const padGain =
+            m.bed *
+            0.075 *
+            (0.55 + 0.45 * env.energy) *
+            (0.55 + 0.45 * density);
+          for (let j = 0; j < 3; j += 2) {
+            const f = pitches[this.score.notes[j]];
+            this.padFreq[j] += (f - this.padFreq[j]) * dt * 0.35;
+            this.padPhase[j] += this.padFreq[j] * dt;
+            x +=
+              padGain *
+              instrument(
+                padId,
+                this.padPhase[j],
+                this.padAge,
+                bright,
+                Math.max(1, (0.42 * this.rate) / this.padFreq[j]),
+              );
+          }
+          this.padAge += dt;
+        }
+        const bassId = this.bassId;
+        if (bassId) {
+          for (let j = 0; j < 2; j++) {
+            const age = (this.bassAge[j] += dt);
+            if (age < this.bassTailValue) {
+              this.bassPhase[j] += this.bassFreq[j] * dt;
+              x +=
+                this.bassVel[j] *
+                bassSound(
+                  bassId,
+                  this.bassPhase[j],
+                  age,
+                  0.5 + 0.5 * env.energy,
+                  this.bassCap[j],
+                );
+            }
+          }
+        }
+        if (this.kit) {
+          for (let j = 0; j < 8; j++) {
+            const age = (this.percAge[j] += dt),
+              id = this.percId[j];
+            if (id && age < 6)
+              x += percussion(
+                id,
+                age,
+                this.percVel[j],
+                this.percSeed[j],
+                this.rate,
+              );
           }
         }
         if (m.pulse && this.beatAge < 1) {
@@ -216,9 +428,18 @@ export class Engine {
     const amp = this.volume * this.gain * this.timer * (0.3 + power);
     const pan = 0.12 * motion * sine(drift * 0.041);
     this.drive = amp * dry;
-    this.left = 0.76 * Math.tanh(amp * (dry * (1 - pan) + space * 0.33 * echo));
+    this.reverb.process(dry + 0.25 * space * echo, 0.35);
+    const rev = 0.22 * space;
+    this.left =
+      0.76 *
+      Math.tanh(
+        amp * (dry * (1 - pan) + space * 0.33 * echo + rev * this.reverb.left),
+      );
     this.right =
-      0.76 * Math.tanh(amp * (dry * (1 + pan) - space * 0.18 * echo));
+      0.76 *
+      Math.tanh(
+        amp * (dry * (1 + pan) - space * 0.18 * echo + rev * this.reverb.right),
+      );
     if (!Number.isFinite(this.left + this.right)) this.left = this.right = 0;
   }
 }

@@ -1,10 +1,16 @@
 {
+  "id": "/",
   "name": "OpenVibes by Kovina",
   "short_name": "OpenVibes",
   "description": "An offline instrument for ambient music and nature sounds.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "orientation": "any",
   "background_color": "#000000",
   "theme_color": "#000000",

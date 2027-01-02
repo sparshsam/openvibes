@@ -1,3 +1,5 @@
+@import "./tokens.css";
+
 @font-face {
   font-family: Inter;
   src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
@@ -5,15 +7,23 @@
   font-weight: 100 900;
   font-display: swap;
 }
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body {
   margin: 0;
   background: black;
-  font:
-    0.9375rem/1.5 Inter,
-    sans-serif;
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  font-synthesis-weight: none;
+  overscroll-behavior-y: none;
 }
 #root > div {
   --bg: #000;
@@ -33,6 +43,7 @@ body {
   --muted: #455e55;
   --line: #7d9389;
   --mint: #155a46;
+  --accent: #066a12;
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
@@ -42,6 +53,7 @@ body {
     --muted: #455e55;
     --line: #7d9389;
     --mint: #155a46;
+    --accent: #066a12;
     color-scheme: light;
   }
 }
@@ -49,8 +61,47 @@ body {
   --bg: black;
   --ink: #bcc9c4;
   --muted: #92a49e;
+  --line: #5f6a68;
   --mint: #8ab6a5;
+  --accent: #099019;
   color-scheme: dark;
+}
+/* Kovina Access: stronger contrast palettes when the system asks for them. */
+@media (prefers-contrast: more) {
+  #root > div {
+    --ink: #fff;
+    --muted: #d7e0de;
+    --line: #9badab;
+    --mint: #d2ffec;
+    --accent: #2bbf40;
+  }
+  #root > .Light {
+    --ink: #000;
+    --muted: #24382f;
+    --line: #4c6159;
+    --mint: #0d3d30;
+    --accent: #066a12;
+  }
+  #root > .dim {
+    --ink: #e8efec;
+    --muted: #c9d5d1;
+    --line: #8fa19e;
+    --mint: #c7f0df;
+    --accent: #2bbf40;
+  }
+}
+@media (prefers-color-scheme: light) and (prefers-contrast: more) {
+  #root > .System {
+    --ink: #000;
+    --muted: #24382f;
+    --line: #4c6159;
+    --mint: #0d3d30;
+    --accent: #066a12;
+  }
+}
+::selection {
+  background: var(--mint);
+  color: var(--bg);
 }
 .dim canvas {
   opacity: 0.23;
@@ -74,14 +125,15 @@ aside {
   gap: 10px;
 }
 header {
-  padding: 0 4vw;
-  height: 80px;
+  padding: env(safe-area-inset-top) max(4vw, env(safe-area-inset-right)) 0
+    max(4vw, env(safe-area-inset-left));
+  height: calc(80px + env(safe-area-inset-top));
   justify-content: space-between;
   position: relative;
   z-index: 1;
 }
 strong {
-  font-size: 1.3125rem;
+  font-size: var(--text-brand);
   letter-spacing: -1px;
 }
 strong svg {
@@ -93,7 +145,7 @@ nav {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  gap: 4px;
+  gap: var(--space-1);
   white-space: nowrap;
 }
 button,
@@ -107,23 +159,46 @@ button {
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--text-control);
   font-weight: 500;
   color: var(--muted);
-  border-radius: 28px;
-  min-height: 44px;
-  min-width: 44px;
+  border-radius: var(--radius-pill);
+  min-height: var(--target-min);
+  min-width: var(--target-min);
   padding: 10px 15px;
   overflow-wrap: anywhere;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--motion-press) var(--motion-ease-press),
+    background-color var(--motion-instant) var(--motion-ease-standard),
+    color var(--motion-instant) var(--motion-ease-standard),
+    box-shadow var(--motion-instant) var(--motion-ease-standard);
 }
-button:hover,
+button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  scale: var(--motion-scale-press);
+}
 button[aria-current],
 button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
   color: var(--ink);
 }
+@media (hover: hover) {
+  button:hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink);
+  }
+}
 button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px var(--accent);
+}
+nav button[aria-current="page"] {
+  font-weight: 600;
+}
+nav button[aria-current="page"] svg {
+  fill: color-mix(in srgb, currentColor 24%, transparent);
 }
 svg {
   width: 18px;
@@ -136,28 +211,31 @@ a,
   color: var(--mint);
 }
 :focus-visible {
-  outline: 3px solid var(--mint);
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--mint);
+  outline-offset: var(--focus-offset);
 }
 .skip {
   position: fixed;
-  left: 12px;
-  top: -80px;
+  left: calc(var(--space-3) + env(safe-area-inset-left));
+  top: calc(-80px - env(safe-area-inset-top));
   z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
   padding: 10px 16px;
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   background: var(--bg);
   color: var(--mint);
   box-shadow: 0 0 0 2px var(--mint);
-  transition: top 0.15s ease;
+  transition: top var(--motion-press) var(--motion-ease-press);
 }
 .skip:focus {
-  top: 12px;
+  top: calc(12px + env(safe-area-inset-top));
 }
 .listen {
   text-align: center;
   overflow: hidden;
-  padding-bottom: 24px;
+  padding-bottom: var(--space-5);
 }
 canvas {
   display: block;
@@ -165,6 +243,7 @@ canvas {
   height: clamp(310px, 52dvh, 760px);
   margin-top: -40px;
   mask-image: linear-gradient(transparent, #000 23%, #000 75%, transparent);
+  /* Ambient procedural motion (EXP-MT7): continuous, no transition token. */
   animation: breathe 28s ease-in-out infinite alternate;
 }
 @keyframes breathe {
@@ -175,19 +254,15 @@ canvas {
 .still canvas {
   animation: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  canvas {
-    animation: none;
-  }
-}
 section {
   position: relative;
   margin: -6dvh auto 0;
-  padding: 0 12px;
+  padding: 0 max(var(--space-3), env(safe-area-inset-right)) 0
+    max(var(--space-3), env(safe-area-inset-left));
 }
 .eyebrow {
   margin: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-caption);
   text-transform: uppercase;
   letter-spacing: 2.4px;
   gap: 5px;
@@ -208,9 +283,15 @@ small {
   color: var(--muted);
   margin: 10px 0;
 }
+small,
+.volume,
+footer,
+aside {
+  font-variant-numeric: tabular-nums;
+}
 .hint {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
   line-height: 1.45;
   margin: 4px auto 10px;
   max-width: 34rem;
@@ -224,9 +305,7 @@ small {
   height: 25px;
 }
 .play,
-.solid,
-.play:hover,
-.solid:hover {
+.solid {
   color: var(--bg);
   background: var(--mint);
 }
@@ -234,13 +313,27 @@ small {
   width: 76px;
   height: 76px;
 }
-.play:hover {
-  box-shadow: 0 0 0 6px #82dba52d;
+button.play:active,
+button.solid:active {
+  color: var(--bg);
+  background: var(--mint);
+  /* Colour/brightness feedback remains when scale is suppressed (.still or
+     reduced motion). */
+  filter: brightness(0.88);
+}
+@media (hover: hover) {
+  .play:hover,
+  .solid:hover {
+    color: var(--bg);
+    background: var(--mint);
+  }
+  .play:hover {
+    box-shadow: 0 0 0 6px #82dba52d;
+  }
 }
 .volume {
   margin: auto;
   width: min(310px, 95%);
-  font-variant-numeric: tabular-nums;
 }
 .volume small {
   min-width: 40px;
@@ -248,8 +341,9 @@ small {
 input[type="range"] {
   appearance: none;
   width: 52%;
-  height: 44px;
+  height: var(--target-min);
   cursor: pointer;
+  /* Border and fill express the control's value (EXP-D3.2), not decoration. */
   background:
     linear-gradient(var(--mint), var(--mint)) left center no-repeat,
     var(--line);
@@ -277,21 +371,21 @@ input::-moz-range-thumb {
 .pill {
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
   padding: 10px 18px;
 }
-.panel,
-dialog {
+.panel {
   max-width: min(760px, 94%);
   margin: 36px auto;
-  padding: 12px 12px 150px;
+  padding: var(--space-3) max(var(--space-3), env(safe-area-inset-right)) 150px
+    max(var(--space-3), env(safe-area-inset-left));
 }
 .panel h1 {
-  font-size: 2.625rem;
-  margin-bottom: 32px;
+  font-size: var(--text-panel);
+  margin-bottom: var(--space-6);
 }
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-section);
   font-weight: 550;
   letter-spacing: -0.5px;
   margin: 32px 0 12px;
@@ -302,7 +396,7 @@ article {
   justify-content: space-between;
   min-height: 60px;
   border-bottom: 1px solid var(--line);
-  gap: 8px;
+  gap: var(--space-2);
 }
 article,
 .layer {
@@ -313,26 +407,27 @@ select {
   background: var(--bg);
   border: 1px solid var(--line);
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-input);
+  min-height: var(--target-min);
   max-width: 55%;
 }
 .collection {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(302px, 100%), 1fr));
-  gap: 8px;
+  gap: var(--space-3);
 }
 .collection button {
   justify-content: flex-start;
   text-align: left;
-  font-size: 1.0625rem;
+  font-size: var(--text-title);
   padding: 16px 10px;
   color: var(--ink);
-  border-radius: 14px;
-  gap: 16px;
+  border-radius: var(--radius-item);
+  gap: var(--space-4);
 }
 .collection small {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
   font-weight: 400;
   margin: 4px 0;
 }
@@ -355,7 +450,8 @@ aside {
   bottom: 0;
   background: var(--bg);
   border-top: 1px solid var(--line);
-  padding: 12px;
+  padding: 12px max(12px, env(safe-area-inset-right)) 12px
+    max(12px, env(safe-area-inset-left));
   z-index: 2;
 }
 footer .volume {
@@ -368,14 +464,45 @@ footer .play {
 aside {
   top: 0;
   bottom: auto;
-  font-size: 0.875rem;
+  font-size: var(--text-control);
+  padding: max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right)) 12px
+    max(12px, env(safe-area-inset-left));
+}
+aside[role="alert"] {
+  /* EXP-MD3 validation sequence: one subtle shake per announced error. */
+  animation: alert-shake var(--motion-error) var(--motion-ease-standard) 1;
+}
+@keyframes alert-shake {
+  0% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-10px);
+  }
+  33% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+  66% {
+    transform: translateX(6px);
+  }
+  83% {
+    transform: translateX(-3px);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 dialog {
+  max-width: min(760px, 94%);
   margin: auto;
   background: var(--bg);
   color: inherit;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: var(--radius-dialog);
   padding: 24px;
   max-height: 78dvh;
 }
@@ -389,9 +516,22 @@ dialog h2 {
 dialog::backdrop {
   background: #000b;
 }
-@media (max-width: 940px) {
+dialog:not(.immersive)[open] {
+  animation: enter var(--motion-standard) var(--motion-ease-enter) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    scale: var(--motion-scale-enter);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (max-width: 940px), (pointer: coarse) and (max-width: 1080px) {
   header {
-    height: 64px;
+    height: calc(64px + env(safe-area-inset-top));
   }
   nav {
     position: fixed;
@@ -400,13 +540,14 @@ dialog::backdrop {
     justify-content: space-evenly;
     background: var(--bg);
     border-top: 1px solid var(--line);
-    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    padding: 6px env(safe-area-inset-right)
+      calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
     z-index: 5;
   }
   nav button {
     flex-direction: column;
-    font-size: 0.75rem;
-    gap: 4px;
+    font-size: var(--text-caption);
+    gap: var(--space-1);
     padding: 6px;
     min-width: 16%;
   }
@@ -428,14 +569,15 @@ dialog::backdrop {
   footer {
     bottom: calc(66px + env(safe-area-inset-bottom));
     gap: 0;
-    padding: 6px;
+    padding: 6px max(6px, env(safe-area-inset-right)) 6px
+      max(6px, env(safe-area-inset-left));
   }
   footer .volume,
   footer .pill {
     display: none;
   }
   .row {
-    gap: 4px;
+    gap: var(--space-3);
   }
   .pill {
     padding: 9px 12px;
@@ -457,8 +599,14 @@ dialog::backdrop {
 .hidden canvas {
   animation-play-state: paused;
 }
+.hidden *,
+.hidden *::before,
+.hidden *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
 .world {
-  animation: arrive 1.6s ease-out;
+  animation: arrive var(--motion-expressive) var(--motion-ease-enter);
 }
 .world[hidden] {
   display: none;
@@ -471,33 +619,29 @@ dialog::backdrop {
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .world {
-    animation: none;
-  }
-}
 .quiet {
   height: 24dvh;
 }
 summary {
   cursor: pointer;
-  min-height: 44px;
+  min-height: var(--target-min);
   padding: 12px;
   color: var(--mint);
 }
 .update {
   position: fixed;
-  bottom: 14px;
-  right: 16px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  right: calc(16px + env(safe-area-inset-right));
   background: var(--bg);
-  border-radius: 16px;
+  border-radius: var(--radius-banner);
   max-width: min(340px, 90vw);
   z-index: 6;
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
 }
 .update[open] {
   padding: 12px;
   border: 1px solid var(--line);
+  animation: enter var(--motion-standard) var(--motion-ease-enter) both;
 }
 .immersive {
   background: #000;
@@ -517,14 +661,17 @@ summary {
 }
 .immersive .row {
   position: absolute;
-  bottom: 3%;
+  bottom: calc(3% + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   background: #000c;
   padding: 6px 12px;
   border-radius: 26px;
   width: max-content;
-  max-width: 94%;
+  max-width: min(
+    94%,
+    calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right))
+  );
   --bg: #000;
   --mint: #b6f6dc;
   --muted: #eee;
@@ -532,7 +679,7 @@ summary {
 }
 .immersive label {
   border: 0;
-  min-height: 44px;
+  min-height: var(--target-min);
 }
 .immersive .play {
   width: 46px;
@@ -542,10 +689,71 @@ summary {
   content: "No matching moods. Try a different search.";
   padding: 18px;
 }
-@media (max-width: 940px) {
+@media (max-width: 940px), (pointer: coarse) and (max-width: 1080px) {
   .update {
     bottom: auto;
-    top: 54px;
-    right: 4px;
+    top: calc(54px + env(safe-area-inset-top));
+    right: calc(var(--space-1) + env(safe-area-inset-right));
+  }
+}
+/*
+  Theme-switch suppression (EXP-MD7). applyResolvedTheme-equivalent wiring
+  adds this class for one paint when the palette changes; no transition is
+  interpolated across themes.
+*/
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  dialog::backdrop {
+    background: #000;
+  }
+  .immersive .row {
+    background: #000;
+  }
+}
+/*
+  Static presentation (.still is set for Static motion, Static display, Low
+  power and while stopped): transitions and animations are removed and
+  controls keep their pressed colour state.
+*/
+.still *,
+.still *::before,
+.still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.still canvas {
+  animation: none;
+}
+.still button:active:not(:disabled) {
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-instant: 50ms;
+    --motion-press: 50ms;
+    --motion-fast: 50ms;
+    --motion-standard: 50ms;
+    --motion-spatial: 50ms;
+    --motion-expressive: 50ms;
+    --motion-error: 50ms;
+    --motion-scale-press: 1;
+    --motion-scale-enter: 1;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  canvas {
+    animation: none;
+  }
+  button:active:not(:disabled) {
+    scale: 1;
   }
 }

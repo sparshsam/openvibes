@@ -29,7 +29,18 @@ import { SnapshotStore, discover } from "./session";
 import { Player } from "./player";
 import { moods, controls, layers } from "./score";
 import { defaults, decode, factory, type State, type Mix } from "./data";
+import {
+  elapsedDelta,
+  installGuidance,
+  matches,
+  themeColor,
+  updateNeedsConfirm,
+} from "./experience";
+import { identityFor, searchText } from "./identity";
+import { paletteFor } from "./dsp-arrangements";
+import { journeys, journeyDuration, journeyPosition } from "./journeys";
 import "./style.css";
+import "./experience.css";
 const store = new SnapshotStore(),
   player = new Player(import.meta.env.DEV ? "/src/worklet.ts" : url),
   pages = ["Listen", "Explore", "Mixer", "My Mixes", "Settings"],
@@ -60,6 +71,7 @@ function Slider({
     <input
       type="range"
       aria-label={name}
+      aria-valuetext={Math.round(value * 100) + "%"}
       min="0"
       max="100"
       style={{ backgroundSize: value * 100 + "% 100%" }}
@@ -80,10 +92,24 @@ function App() {
     [edit, select] = useState(-1),
     [online, network] = useState(navigator.onLine),
     [install, offer] = useState<null | (() => void)>(null),
-    [notice, notify] = useState("");
+    [installed, installDone] = useState(false),
+    [swReady, swSet] = useState(false),
+    [notice, notify] = useState(""),
+    [switching, suppress] = useState(false);
   const [query, search] = useState(""),
-    [immersive, immerse] = useState(false);
+    [immersive, immerse] = useState(false),
+    [journey, setJourney] = useState<{
+      id: string;
+      seconds: number;
+      last: number;
+    } | null>(null);
   const caps = player.adapter.caps;
+  const guidance = installGuidance({
+    standalone: caps.standalone,
+    installed,
+    promptAvailable: !!install,
+    ios: caps.ios,
+  });
   const transport = useRef({ previous: () => {}, next: () => {} });
   const screen = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null),
@@ -91,7 +117,8 @@ function App() {
     last = useRef(0.32),
     regWait = useRef<ServiceWorkerRegistration | null>(null);
   const c = s.current,
-    m = moods[c.mood];
+    m = moods[c.mood],
+    palette = paletteFor(m.id);
   function patch(p: Partial<State>, erase = false) {
     const next = { ...s, ...p };
     set(next);
@@ -119,16 +146,34 @@ function App() {
   function change(p: Partial<Mix>) {
     patch({ current: { ...c, ...p } });
   }
+  function pickTheme(theme: string) {
+    if (theme === s.theme) return;
+    // Suppress transitions for one paint at the palette boundary.
+    suppress(true);
+    patch({ theme });
+    requestAnimationFrame(() => requestAnimationFrame(() => suppress(false)));
+  }
   function navigate(i: number) {
     go(i);
     darken(false);
     requestAnimationFrame(() => main.current?.focus());
   }
   function load(current: Mix, index = -1) {
+    setJourney(null);
     select(index);
     show("");
     search("");
     patch({ current });
+    navigate(0);
+  }
+  function startJourney(item: (typeof journeys)[number]) {
+    const index = moods.findIndex((x) => x.id === item.segments[0]?.mood);
+    if (index < 0) return;
+    select(-1);
+    show("");
+    search("");
+    patch({ current: factory(index) });
+    setJourney({ id: item.id, seconds: 0, last: elapsed });
     navigate(0);
   }
   function save(saved: Mix[], i: number) {
@@ -145,10 +190,14 @@ function App() {
       if (e.key === "openvibes" || e.key === null)
         fail("Library changed in another tab. Reload to use those changes.");
     });
-    window.setInterval(() => {
+    const tick = window.setInterval(() => {
       if (player.active && player.state.current.day === "Local clock")
         player.send();
     }, 60000);
+    const wake = () => {
+      player.reconcileTimer();
+    };
+    window.addEventListener("focus", wake);
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement && screen.current?.open)
         screen.current.close();
@@ -178,9 +227,16 @@ function App() {
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       offer(() => () => {
-        void (e as Event & { prompt: () => Promise<void> }).prompt();
         offer(null);
+        void (e as Event & { prompt: () => Promise<void> })
+          .prompt()
+          .catch(() => {});
       });
+    });
+    window.addEventListener("appinstalled", () => {
+      offer(null);
+      installDone(true);
+      say("OpenVibes installed.");
     });
     if (import.meta.env.PROD) {
       if ("serviceWorker" in navigator)
@@ -188,6 +244,7 @@ function App() {
           .register("/sw.js")
           .then((reg) => {
             regWait.current = reg;
+            swSet(true);
             const status = () => {
               if (reg.waiting && navigator.serviceWorker.controller)
                 notify("Update available");
@@ -211,16 +268,42 @@ function App() {
       previous: () => transport.current.previous(),
       next: () => transport.current.next(),
     });
-    return () => player.adapter.release();
+    return () => {
+      window.clearInterval(tick);
+      window.removeEventListener("focus", wake);
+      player.adapter.release();
+    };
   }, []);
+  useEffect(() => {
+    const light = matchMedia("(prefers-color-scheme: light)");
+    const apply = () => {
+      const color = themeColor(s.theme, light.matches);
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", color);
+      document.body.style.background = color;
+    };
+    apply();
+    if (s.theme !== "System") return;
+    light.addEventListener("change", apply);
+    return () => light.removeEventListener("change", apply);
+  }, [s.theme]);
   useEffect(() => {
     player.adapter.setMetadata({
       title: c.name,
       artist: "OpenVibes",
       album: c.world,
       artwork: [
-        { src: "/192.png", sizes: "192x192", type: "image/png" },
-        { src: "/512.png", sizes: "512x512", type: "image/png" },
+        {
+          src: location.origin + "/192.png",
+          sizes: "192x192",
+          type: "image/png",
+        },
+        {
+          src: location.origin + "/512.png",
+          sizes: "512x512",
+          type: "image/png",
+        },
       ],
     });
     player.adapter.refresh();
@@ -234,9 +317,37 @@ function App() {
     return () => clearTimeout(settle);
   }, [playing, c.name, c.world]);
   useEffect(() => {
-    if (modal) dialog.current?.showModal();
-    else dialog.current?.close();
+    const el = dialog.current;
+    if (!el) return;
+    if (modal && !el.open) el.showModal();
+    else if (!modal && el.open) el.close();
   }, [modal]);
+  const activeJourney = journey
+    ? journeys.find((j) => j.id === journey.id)
+    : undefined;
+  const journeyState =
+    activeJourney && journey
+      ? journeyPosition(activeJourney, journey.seconds / 60)
+      : undefined;
+  useEffect(() => {
+    if (!journey || !activeJourney) return;
+    const { delta, last } = elapsedDelta(journey.last, elapsed);
+    const seconds = journey.seconds + delta;
+    const position = journeyPosition(activeJourney, seconds / 60);
+    if (position.finished) {
+      if (delta > 0) {
+        setJourney(null);
+        say("Journey complete.");
+      }
+      return;
+    }
+    if (position.moodIndex >= 0 && position.moodIndex !== c.mood) {
+      select(-1);
+      patch({ current: factory(position.moodIndex) });
+    }
+    if (delta > 0 || last !== journey.last)
+      setJourney({ ...journey, seconds, last });
+  }, [elapsed, journey, activeJourney]);
   const volume = (
     <div className="volume">
       <button
@@ -285,7 +396,7 @@ function App() {
         Find a mood
         <input
           type="search"
-          placeholder="Mood, intention or world"
+          placeholder="Mood, intention, world or feeling"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -301,14 +412,35 @@ function App() {
         </button>
         <button onClick={() => search(c.world)}>More in {c.world}</button>
       </div>
+      {(identityFor(c.id)?.related.length ?? 0) > 0 && (
+        <div className="row related">
+          <small>Related to {c.name}:</small>
+          {(identityFor(c.id)?.related ?? []).map((id) => {
+            const index = moods.findIndex((x) => x.id === id);
+            return index >= 0 ? (
+              <button key={id} onClick={() => load(factory(index))}>
+                {moods[index].name}
+              </button>
+            ) : null;
+          })}
+        </div>
+      )}
       <div className="collection">
         {moods.map(
           (item, i) =>
-            [item.name, item.intent, item.description, item.world, item.voice]
-              .join(" ")
-              .toLowerCase()
-              .includes(query.trim().toLowerCase()) && (
-              <button key={i} onClick={() => load(factory(i))}>
+            matches(query, [
+              item.name,
+              item.intent,
+              item.description,
+              item.world,
+              item.voice,
+              searchText(item.id),
+            ]) && (
+              <button
+                key={i}
+                aria-current={i === c.mood ? "true" : undefined}
+                onClick={() => load(factory(i))}
+              >
                 <span
                   className="orb"
                   style={{ filter: "hue-rotate(" + item.hue + "deg)" }}
@@ -319,6 +451,7 @@ function App() {
                     {item.world} · {item.voice}
                   </small>
                   <small>{item.description}</small>
+                  <small>{identityFor(item.id)?.personality.join(" · ")}</small>
                 </span>
                 {i === c.mood && <Check aria-label="Current mood" />}
               </button>
@@ -371,6 +504,8 @@ function App() {
         s.eco || s.motion === "Static" || s.display === "Static" || !playing
           ? "still"
           : "",
+        s.display === "Audio only" ? "audio-only" : "",
+        switching ? "theme-switching" : "",
       ].join(" ")}
     >
       <a className="skip" href="#main">
@@ -381,7 +516,7 @@ function App() {
           <AudioLines />
           OpenVibes
         </strong>
-        <nav>
+        <nav aria-label="Main">
           {pages.map((p, i) => {
             const Icon = icons[i];
             return (
@@ -398,6 +533,7 @@ function App() {
         </nav>
         <button
           aria-label={dim ? "Restore brightness" : "Dim listening view"}
+          aria-pressed={dim}
           onClick={() => {
             go(0);
             darken(!dim);
@@ -433,7 +569,7 @@ function App() {
       >
         {!page ? (
           <>
-            {!immersive && (
+            {!immersive && s.display !== "Audio only" && (
               <World state={s} playing={playing} player={player} hue={m.hue} />
             )}
             <section>
@@ -442,6 +578,23 @@ function App() {
               </button>
               <h1>{c.name}</h1>
               <p>{m.description}</p>
+              {activeJourney && journeyState && (
+                <div className="journey-active">
+                  <small>
+                    Journey · {activeJourney.name} · {journeyState.index + 1}/
+                    {activeJourney.segments.length} ·{" "}
+                    {Math.ceil(journeyState.remainingMinutes)} min left
+                  </small>
+                  <progress
+                    max="1"
+                    value={journeyState.progress}
+                    aria-label={`${activeJourney.name} journey progress`}
+                  />
+                  <button className="pill" onClick={() => setJourney(null)}>
+                    End journey
+                  </button>
+                </div>
+              )}
               <div className="transport">
                 <button
                   aria-label="Previous mood"
@@ -475,7 +628,7 @@ function App() {
                   <button
                     onClick={() => {
                       immerse(true);
-                      screen.current?.showModal();
+                      if (!screen.current?.open) screen.current?.showModal();
                       void screen.current
                         ?.requestFullscreen?.()
                         .catch(() => {});
@@ -495,7 +648,43 @@ function App() {
         ) : (
           <>
             <h1>{pages[page]}</h1>
-            {page === 1 && list}
+            {page === 1 && (
+              <>
+                {list}
+                <h2>Journeys</h2>
+                <p className="hint">
+                  Curated runs of moods that advance in rendered listening time.
+                  Start one, then press Play. Journeys are not saved.
+                </p>
+                <div className="journeys">
+                  {journeys.map((item) => (
+                    <article key={item.id}>
+                      <b>{item.name}</b>
+                      <small>
+                        {journeyDuration(item)} min ·{" "}
+                        {item.segments
+                          .map(
+                            (segment) =>
+                              moods.find((x) => x.id === segment.mood)?.name ??
+                              segment.mood,
+                          )
+                          .join(" → ")}
+                      </small>
+                      <p>{item.description}</p>
+                      <button
+                        className="pill"
+                        aria-label={`${journey?.id === item.id ? "Restart" : "Start"} journey ${item.name}`}
+                        onClick={() => startJourney(item)}
+                      >
+                        {journey?.id === item.id
+                          ? "Restart journey"
+                          : "Start journey"}
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
             {page === 2 && (
               <>
                 <div className="row">
@@ -528,11 +717,26 @@ function App() {
                 </details>
                 <h2>Character</h2>
                 <p className="hint">
-                  Intensity scales level, Complexity shapes phrase density and
-                  harmonics, Warmth filters brightness, Motion deepens drift and
-                  stereo movement, Space adds echo, and Environment balances
-                  enabled rain, ocean and noise layers.
+                  Intensity scales level, Complexity shapes phrase density,
+                  harmonics and pad or percussion weight, Warmth filters
+                  brightness, Motion deepens drift and stereo movement, Space
+                  adds echo and reverb, and Environment balances enabled nature
+                  and noise layers. Changes glide into the audio rather than
+                  jumping.
                 </p>
+                <small className="hint">
+                  {m.voice} lead
+                  {palette?.color ? ` · ${palette.color} color` : ""}
+                  {palette?.pad ? ` · ${palette.pad} pad` : ""}
+                  {palette?.bass ? ` · ${palette.bass} bass` : ""}
+                  {palette?.perc
+                    ? ` · ${palette.perc.kit.length} percussion voices`
+                    : ""}
+                  {m.bpm ? ` · ${m.bpm} BPM pulse` : ""}
+                  {m.gap
+                    ? " · articulated phrases"
+                    : " · no articulated phrases"}
+                </small>
                 {controls.map((name, i) => (
                   <label key={i}>
                     {name}
@@ -548,7 +752,7 @@ function App() {
                 ) && (
                   <small className="hint">
                     No environmental layer is enabled; Environment has nothing
-                    to balance yet.
+                    to balance yet. Enable a layer below to bring it in.
                   </small>
                 )}
                 <h2>Layers</h2>
@@ -595,7 +799,13 @@ function App() {
                   <article key={i}>
                     <button onClick={() => load(item, i)}>
                       <Headphones />
-                      {item.name}
+                      <span>
+                        {item.name}
+                        <small>
+                          {moods[item.mood].name} · {item.world} · {item.tempo}
+                          {edit === i ? " · Editing" : ""}
+                        </small>
+                      </span>
                     </button>
                     <div className="row">
                       <button
@@ -656,12 +866,70 @@ function App() {
             )}
             {page === 4 && (
               <>
-                {install && <button onClick={install}>Install App</button>}
+                <h2>Offline and updates</h2>
+                {guidance !== "installed" && (
+                  <>
+                    {install && guidance === "prompt" && (
+                      <button className="solid" onClick={install}>
+                        Install App
+                      </button>
+                    )}
+                    {guidance === "prompt" && (
+                      <p className="hint">
+                        Adds OpenVibes to your home screen or app list. Playback
+                        still starts manually and works offline after the first
+                        load.
+                      </p>
+                    )}
+                    {guidance === "ios" && (
+                      <p>
+                        To install on iPhone or iPad, open the Share menu in
+                        Safari and choose Add to Home Screen. The installed app
+                        launches without browser controls and keeps working
+                        offline after the first load.
+                      </p>
+                    )}
+                    {guidance === "browser" && (
+                      <p>
+                        To install, use your browser’s Install app or Add to
+                        Home screen option. OpenVibes keeps working offline
+                        after the first load.
+                      </p>
+                    )}
+                  </>
+                )}
+                <p className="hint">
+                  {guidance === "installed" ? "Installed app. " : ""}
+                  {online
+                    ? "You are online. "
+                    : "You are offline; cached listening still works. "}
+                  {s.saved.length
+                    ? `${s.saved.length} saved ${s.saved.length === 1 ? "mix" : "mixes"} on this device.`
+                    : "No saved mixes yet."}
+                </p>
+                {swReady && (
+                  <button
+                    onClick={async () => {
+                      const reg = regWait.current;
+                      if (!reg) return;
+                      try {
+                        await reg.update();
+                        if (reg.waiting) notify("Update available");
+                        else say("OpenVibes is up to date.");
+                      } catch {
+                        say("Could not check for updates offline.");
+                      }
+                    }}
+                  >
+                    Check for updates
+                  </button>
+                )}
+                <h2>Appearance and motion</h2>
                 <label>
                   Appearance
                   <select
                     value={s.theme}
-                    onChange={(e) => patch({ theme: e.target.value })}
+                    onChange={(e) => pickTheme(e.target.value)}
                   >
                     {["Dark", "Light", "System"].map((x) => (
                       <option key={x}>{x}</option>
@@ -678,6 +946,10 @@ function App() {
                     <option>Static</option>
                   </select>
                 </label>
+                <small className="hint">
+                  System follows your device’s reduced-motion setting. Static
+                  holds the visuals still while audio continues.
+                </small>
                 <label>
                   Audio quality
                   <select
@@ -688,6 +960,10 @@ function App() {
                     <option value="1">Low power</option>
                   </select>
                 </label>
+                <small className="hint">
+                  Low power lowers visual resolution and frame rate and
+                  simplifies detuned pad voices for lighter rendering.
+                </small>
                 <h2>Playback defaults</h2>
                 <p>
                   Your current mix, volume and timer carry over. Playback always
@@ -709,8 +985,11 @@ function App() {
                       }),
                     );
                     a.download = "openvibes.json";
+                    document.body.append(a);
                     a.click();
+                    a.remove();
                     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                    say("Backup exported.");
                   }}
                 >
                   Export backup
@@ -734,7 +1013,8 @@ function App() {
                         ) {
                           player.reset();
                           select(-1);
-                          patch(data);
+                          setJourney(null);
+                          if (patch(data)) say("Backup restored.");
                         }
                       } catch {
                         fail("Invalid or unsupported OpenVibes backup.");
@@ -747,7 +1027,8 @@ function App() {
                     if (confirm("Stop and erase all preferences and mixes?")) {
                       player.reset();
                       select(-1);
-                      patch(defaults, true);
+                      setJourney(null);
+                      if (patch(defaults, true)) say("Local data erased.");
                     }
                   }}
                 >
@@ -777,15 +1058,18 @@ function App() {
                       On iPhone and iPad, playback continues when Safari is
                       backgrounded or the screen is locked, using the system
                       playback audio session. Control Centre and the lock screen
-                      provide play, pause and stop, and previous/next mood
-                      controls where iOS offers track skipping. Use Install App
-                      above to add OpenVibes to your home screen.
+                      provide play, pause and stop, and offer previous/next mood
+                      controls where the system exposes track skipping; iOS may
+                      omit them or route them inconsistently. Tapping the active
+                      lock-screen player may not reopen OpenVibes, so open it
+                      from the Home Screen. Use the install guidance above to
+                      add OpenVibes to your home screen.
                     </p>
                   </>
                 )}
                 <h2>OpenVibes by Kovina</h2>
                 <p>
-                  v0.2.0 ·{" "}
+                  v0.3.0 ·{" "}
                   <a href="/licenses.txt" target="_blank" rel="noopener">
                     GPL-3.0-only and third-party licenses
                   </a>
@@ -836,6 +1120,16 @@ function App() {
           </p>
           <button
             onClick={() => {
+              if (
+                updateNeedsConfirm({
+                  playing,
+                  dialogOpen: !!modal || immersive,
+                }) &&
+                !confirm(
+                  "Apply the update? OpenVibes reloads and playback stops.",
+                )
+              )
+                return;
               const waiting = regWait.current?.waiting;
               if (!waiting) {
                 window.location.reload();
@@ -873,7 +1167,21 @@ function App() {
                 options={worlds}
                 set={(world) => change({ world })}
               />
+              <button
+                aria-label="Previous mood"
+                onClick={() =>
+                  load(factory((c.mood + moods.length - 1) % moods.length))
+                }
+              >
+                <ChevronLeft />
+              </button>
               {toggle}
+              <button
+                aria-label="Next mood"
+                onClick={() => load(factory((c.mood + 1) % moods.length))}
+              >
+                <ChevronRight />
+              </button>
               <button onClick={() => screen.current?.close()}>Exit</button>
             </div>
           </>

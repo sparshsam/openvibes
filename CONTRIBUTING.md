@@ -22,8 +22,16 @@ Use Node 24 and npm 11. See docs/Development.md for commands (`npm run dev` on p
 
 - Strict TypeScript, Prettier and Oxlint (all enforced by `npm run check`).
 - Keep DSP kernels free of React and browser dependencies; validate all untrusted input through `src/data.ts`.
-- Bundle budgets: core ≤ 180,000 gzip bytes excluding `sw.js`; optional world pack ≤ 30,000 gzip bytes.
+- Bundle budgets: core ≤ 180,000 gzip bytes excluding `sw.js`, `social-preview.png` and on-demand optional assets (`/assets/scenes-*`, `/licenses.txt`); optional world pack ≤ 30,000 gzip bytes.
 - Update documentation (README, docs/) and CHANGELOG.md under `[Unreleased]` for user-visible changes.
+
+## Design Standards
+
+- The design system is recorded in [docs/Design.md](docs/Design.md); tokens are declared once in `src/tokens.css` and imported by `src/style.css`. Components reference tokens by name and never introduce literal motion durations or easing curves (the continuous ambient canvas cycle is the documented exception).
+- Keep existing colour roles (`--bg`, `--ink`, `--muted`, `--line`, `--mint`, `--accent`) and class names working; new styles belong in the owning stylesheet (`src/style.css` for core surfaces, `src/experience.css` for shell additions) and never redefine tokens or add external fonts/requests.
+- Every motion has a category and a reduced-motion path; interactive targets are at least 44 px, focus is always visible, text is at least 12 px, and no rule removes outlines. Avoid decorative gradients, glassmorphism, backdrop filters and permanent `will-change`.
+- Run `npm run check` (which includes `tests/design.test.ts`: tokens, motion defaults, contrast, accessibility rules, documentation links and AGENTS/CLAUDE parity). Owner browser, device and listening acceptance is never claimed from automation.
+- Standards basis: published Kovina Standards v1.3.0 (released 2027-01-02), recorded at adoption level L0 — Recorded in `.kovina/experience.json` and docs/Design.md; L1/L2 are not claimed until the founder grants them after inspection.
 
 ## Commit Messages
 
@@ -37,7 +45,7 @@ Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `style`.
 
 ## Owner approval
 
-- Merging into `main` follows branch protection (required `Verify` check) and owner approval. v0.2.0 feature development is frozen; keep changes focused on fixes, maintenance and documentation.
+- Merging into `main` follows branch protection (required strict `Verify` check) and owner approval. v0.3.0 is the latest official release (2027-01-02) and feature development is frozen under stable maintenance; follow-up fixes branch from `main` and open pull requests against `main`.
 - No publication, tag, release, domain change or production promotion without explicit owner authorization.
 - Do not commit secrets, personal mixes, build output or recovery archives.
 

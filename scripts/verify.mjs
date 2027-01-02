@@ -41,6 +41,11 @@ assert.equal(
 );
 const manifest = JSON.parse(read("dist/manifest.webmanifest"));
 assert.equal(manifest.scope, "/");
+assert.equal(manifest.start_url, "/");
+assert.equal(manifest.id, "/");
+assert.equal(manifest.display, "standalone");
+assert.equal(manifest.lang, "en");
+assert.equal(manifest.launch_handler?.client_mode, "focus-existing");
 assert.equal(manifest.orientation, "any");
 assert.ok(Array.isArray(manifest.categories) && manifest.categories.length);
 assert.ok(
@@ -48,6 +53,27 @@ assert.ok(
     (i) => i.sizes === "512x512" && i.purpose === "any maskable",
   ),
 );
+const html = read("dist/index.html");
+assert.ok(html.includes("viewport-fit=cover"));
+assert.ok(html.includes('name="color-scheme"'));
+assert.ok(html.includes('name="theme-color"'));
+assert.ok(!/<script[^>]+src=["']https?:/i.test(html));
+assert.ok(!/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:/i.test(html));
+const headers = read("dist/_headers");
+for (const [name, value] of [
+  ["Content-Security-Policy", "default-src 'self'"],
+  ["Referrer-Policy", "no-referrer"],
+  ["Permissions-Policy", "microphone=()"],
+  ["X-Content-Type-Options", "nosniff"],
+  ["Service-Worker-Allowed", "/"],
+])
+  assert.ok(headers.includes(name + ": " + value));
+const vercel = JSON.parse(read("vercel.json"));
+assert.ok(JSON.stringify(vercel).includes("default-src 'self'"));
+assert.deepEqual(vercel.rewrites.map((r) => r.source).sort(), [
+  "/privacy",
+  "/terms",
+]);
 const sw = read("dist/sw.js", "utf8");
 assert.ok(sw.includes('version="openvibes-v'));
 assert.ok(sw.includes("skip-waiting") && sw.includes("skipWaiting"));
@@ -81,9 +107,14 @@ const cache = {
 const removed = [];
 runInNewContext(sw, {
   URL,
-  fetch: async () =>
-    new Response("export {}", {
-      headers: { "Content-Type": "application/javascript" },
+  fetch: async (path) =>
+    new Response(path === "/licenses.txt" ? "GPL notices" : "export {}", {
+      headers: {
+        "Content-Type":
+          path === "/licenses.txt"
+            ? "text/plain; charset=utf-8"
+            : "application/javascript",
+      },
     }),
   caches: {
     open: async () => cache,
@@ -114,7 +145,8 @@ await task;
 assert.ok(
   !claimed &&
     core.includes("/assets/" + worker) &&
-    !core.some((f) => f.includes("scenes-")),
+    !core.some((f) => f.includes("scenes-")) &&
+    !core.includes("/licenses.txt"),
 );
 listeners.activate(event);
 await task;
@@ -123,9 +155,10 @@ assert.deepEqual(removed, ["openvibes-old"]);
 listeners.message({ ...event, data: "keep-scenes" });
 await task;
 assert.equal(storage.size, 1);
+assert.equal(storage.has("/licenses.txt"), false);
 listeners.message({ data: "skip-waiting" });
 assert.ok(skipped);
-assert.ok([...storage.keys()][0].startsWith("/assets/scenes-"));
+assert.ok([...storage.keys()].some((k) => k.startsWith("/assets/scenes-")));
 // Offline legal-page aliases are served from the cached HTML files.
 storage.clear();
 storage.set("/privacy.html", new Response("privacy"));
@@ -142,6 +175,14 @@ listeners.fetch({
   respondWith: (promise) => (responded = promise),
 });
 assert.equal(await (await responded).text(), "terms");
+// Legal notices are cached on demand (text/plain) rather than precached.
+storage.clear();
+listeners.fetch({
+  request: { url: "https://example.org/licenses.txt", method: "GET" },
+  respondWith: (promise) => (responded = promise),
+});
+assert.equal(await (await responded).text(), "GPL notices");
+assert.ok(storage.has("/licenses.txt"));
 console.log(
   "Offline installation, delayed activation and optional cache passed",
 );

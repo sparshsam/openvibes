@@ -17,21 +17,29 @@ npm run preview -- --host 127.0.0.1 --strictPort
 
 Visit http://127.0.0.1:4173/. Production enables offline registration. Preview does not emulate Cloudflare response headers. For phone tests use an owner-controlled HTTPS origin. Stop either server with Ctrl+C.
 
-npm test runs Node tests. npm run check checks Prettier, Oxlint, tests, strict TypeScript, Vite, generated offline inventory, budget and built processor lifecycle. npx prettier --write . formats sources. Review git diff --check and git status. CI runs the same checks with read-only access. No browsers in automation.
+npm test runs the Node test suite (111 tests on v0.3.0; the long-duration composition and DSP suites make a full run take roughly 3–4 minutes). npm run check checks Prettier, Oxlint, tests, strict TypeScript, Vite, generated offline inventory, budget and built processor lifecycle. npx prettier --write . formats sources. Review git diff --check and git status. CI runs the same checks with read-only access. No browsers in automation.
+
+For the v0.3.0 release, run the non-browser musical/DSP audit with:
+
+```sh
+node --experimental-strip-types scripts/audit-v0.3.0.ts
+```
+
+It analyses all 24 moods (15-minute production-cadence traces, 6 s renders at 24 kHz, sustained 45 s/120 s runs at 16 kHz) and prints a per-mood table; results are recorded in docs/QA-Evidence.md.
 
 ## Development preview
 
-GitHub is the normal source of deployments: branches and pull requests create preview deployments in the linked Vercel project, and a merge to `main` deploys production automatically after CI/PR checks (see docs/Deployment.md). Official v0.2.0 was released from tag `v0.2.0` on 2027-01-01 and feature development is frozen. Verification commands: `npm ci`, `npm run check`, `npm audit`; CI runs the same on Node 24.
+GitHub is the normal source of deployments: branches and pull requests create preview deployments in the linked Vercel project, and a merge to `main` deploys production automatically after CI/PR checks (see docs/Deployment.md). Official v0.2.0 was released from tag `v0.2.0` on 2027-01-01; **v0.3.0 was officially released on 2027-01-02** from tag `v0.3.0` on `main` and is served at https://vibes.kovina.org/. Branches and pull requests create SSO-protected previews from the existing project; only merged `main` commits deploy production. Verification commands: `npm ci`, `npm run check`, `npm audit`; CI runs the same on Node 24.
 
 Use the owner’s openvibes project on the Vercel Hobby team. Build with Node 24 using vercel.json and publish only dist. No secrets, server functions or databases. Prefer feature branch previews, never promote or change DNS. Push feature branches/PRs for previews; only merged `main` commits deploy production (v0.2.0 release flow). Verify authenticated GET responses for root, worklet, entry script, styles, manifest, sw.js and optional scenes. Inspect CSP, no-cache worker and immutable hashed assets. Recheck permissions and remove temporary access when acceptance ends.
 
-The core cache excludes scenes-*.js. First successful use requests retention of that version's world pack. Offline use depends on prior successful caching and available browser storage. A new build may require reloading optional scenes online. No forced activation during playback. The compact notice can be deferred.
+The core cache excludes `scenes-*.js` and `/licenses.txt`: optional worlds are cached on first successful JavaScript fetch (and `keep-scenes` retention prewarms the world pack) while `/licenses.txt` is cached on first open (text/plain response). Offline use depends on prior successful caching and available browser storage. A new build may require reloading optional assets online. No forced activation during playback. The compact notice can be deferred and applying while playing or in a dialog asks for confirmation.
 
 ## Official deployment after separate approval only
 
 Record manual results and commit ID. Review standards, domain, license, vulnerability channel, host logs and notices. Build cleanly with npm ci and npm run check. Archive dist and the previous known-good build. Publish dist atomically to a dedicated static root, for example a separate Cloudflare Pages project for vibes.kovina.org. Configure HTTPS, correct JS, webmanifest and font types, and verify public/_headers rules with curl -I. Serve index and sw.js with revalidation. Never rewrite missing assets to HTML. Do not deploy to the Kovina site project.
 
-The service worker precaches same-origin files at install. The content hash changes with shell or worker source. Failed installs leave the previous version available. Updates wait for all controlled tabs to close, overriding the standard immediate activation recommendation to protect playback. Activation removes old OpenVibes caches. Check offline relaunch and update from the previous version. Roll back by restoring the whole previous artifact and revalidating sw.js and HTML. Preserve compatible backups before downgrading. Pushes, tagging, release posts, hosting and DNS each remain subject to owner authorization.
+The service worker precaches same-origin files at install. The content hash changes with shell or worker source. Failed installs leave the previous version available. Without user action, waiting updates do not activate until controlled tabs close; the explicit "Apply update and reload" action activates the new worker after confirmation when playing or in a dialog (other tabs load the new build on next reload). This preserves playback over the standard immediate-activation recommendation. Activation removes old OpenVibes caches. Check offline relaunch and update from the previous version. Roll back by restoring the whole previous artifact and revalidating sw.js and HTML. Preserve compatible backups before downgrading. Pushes, tagging, release posts, hosting and DNS each remain subject to owner authorization.
 
 ## Historical 0.1.0 recovery
 
