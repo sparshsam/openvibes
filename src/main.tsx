@@ -349,7 +349,7 @@ function App() {
         Find a mood
         <input
           type="search"
-          placeholder="Mood, intention, feeling or world"
+          placeholder="Mood, intention or world"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -840,8 +840,8 @@ function App() {
                   </select>
                 </label>
                 <small className="hint">
-                  Low power lowers visual resolution and frame rate; the audio
-                  engine is unchanged.
+                  Low power lowers visual resolution and frame rate and
+                  simplifies detuned pad voices for lighter rendering.
                 </small>
                 <h2>Playback defaults</h2>
                 <p>

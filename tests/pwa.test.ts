@@ -36,7 +36,7 @@ test("manifest describes a standalone, self-contained installable app", () => {
     assert.ok(icon.type === "image/png");
   }
   for (const path of [
-    manifest.start_url === "/" ? "public/192.png" : "",
+    "public/192.png",
     "public/512.png",
     "public/apple-touch-icon.png",
     "public/favicon.ico",
@@ -243,12 +243,13 @@ test("service worker installs core, keeps optional worlds and updates explicitly
     return responded;
   };
 
-  // Install precaches core only and never activates early.
+  // Install precaches core only, issues no network fetches beyond addAll and
+  // never activates early.
   listeners.install(event);
   await task;
   assert.deepEqual([...(coreInstalled ?? [])], core);
   assert.equal(skipped, false);
-  assert.equal(storage.size, 0);
+  assert.equal(fetchCalls, 0);
   assert.equal(claimed, false);
 
   // Activate claims clients and removes only older OpenVibes caches.
@@ -390,6 +391,8 @@ test("experience CSS uses safe areas and existing tokens without third-party ass
   assert.equal(/@import|https?:\/\//.test(css), false);
   assert.equal(/--(?:bg|ink|muted|line|mint|accent)\s*:/.test(css), false);
   assert.equal(/outline\s*:\s*none/.test(css), false);
+  // Immersive controls wrap on narrow phones instead of overflowing.
+  assert.match(css, /\.immersive \.row\s*\{[^}]*flex-wrap:\s*wrap/);
   const main = file("src/main.tsx");
   const style = main.indexOf('import "./style.css"');
   const experience = main.indexOf('import "./experience.css"');

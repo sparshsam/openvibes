@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync as read } from "node:fs";
+import { readdirSync, readFileSync as read } from "node:fs";
 import {
   DARK_BG,
   LIGHT_BG,
@@ -184,30 +184,40 @@ test("main shell preserves playback recovery, explicit update and storage keys",
   // Local artwork is resolved to same-origin absolute URLs for system media.
   assert.ok(main.includes('location.origin + "/192.png"'));
   assert.ok(main.includes('location.origin + "/512.png"'));
-  // Updates activate only through the explicit apply action.
+  // Updates activate only through the explicit apply message, never by
+  // calling skipWaiting directly from the shell.
   assert.ok(main.includes('waiting.postMessage("skip-waiting")'));
-  assert.equal(main.includes("skipWaiting"), false);
+  assert.equal(/\.skipWaiting\s*\(/.test(main), false);
   assert.ok(main.includes("updateNeedsConfirm"));
   // OS-level wake events reconcile the sleep timer.
   assert.ok(main.includes('window.addEventListener("focus", wake)'));
-  // No persisted keys beyond the existing snapshot store.
-  assert.equal(/localStorage\.(getItem|setItem|removeItem)/.test(main), false);
+  // No persisted keys beyond the existing snapshot store: only main.tsx hands
+  // browser storage to SnapshotStore, and session.ts reads/writes one literal.
+  const src = new URL("../src/", import.meta.url);
+  for (const name of readdirSync(src)) {
+    if (!/\.(ts|tsx)$/.test(name) || name === "main.tsx") continue;
+    assert.equal(
+      /localStorage|sessionStorage/.test(read(new URL(name, src), "utf8")),
+      false,
+      name,
+    );
+  }
+  assert.equal((main.match(/localStorage/g) ?? []).length, 2);
+  assert.equal(/(?:localStorage|sessionStorage)\s*[.[]/.test(main), false);
   assert.ok(main.includes("store.read(localStorage)"));
+  assert.ok(main.includes("store.save(localStorage"));
   const session = file("src/session.ts");
   const keys = [
     ...new Set(
-      [...session.matchAll(/["']([a-z0-9_-]+)["']/g)]
-        .map((m) => m[1])
-        .filter((k) => ["openvibes", "ov"].includes(k)),
+      [
+        ...session.matchAll(
+          /storage\.(?:getItem|setItem|removeItem)\(\s*["']([^"']+)["']/g,
+        ),
+      ].map((m) => m[1]),
     ),
   ];
   assert.deepEqual(keys, ["openvibes"]);
-  assert.equal(
-    /localStorage\.(getItem|setItem|removeItem)/.test(
-      file("src/experience.ts"),
-    ),
-    false,
-  );
+  assert.equal(/storage\[/.test(session), false);
   // Audio-only omits the canvas mount entirely.
   assert.ok(main.includes('s.display !== "Audio only" &&'));
   // Theme switches suppress transitions for one paint; install controls hide
