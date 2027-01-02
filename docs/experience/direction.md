@@ -1,6 +1,6 @@
 # OpenVibes — experience direction
 
-**Status:** v0.3.0 integration candidate (2027-01-02), not released. This is the application-specific experience direction required by the published Kovina Standards v1.3.0 (`EXP-G10`). It references the standards and does not restate them; the wider design system record is [../Design.md](../Design.md) and the application record is [`.kovina/experience.json`](../../.kovina/experience.json).
+**Status:** v0.3.0 release (2027-01-02). This is the application-specific experience direction required by the published Kovina Standards v1.3.0 (`EXP-G10`). It references the standards and does not restate them; the wider design system record is [../Design.md](../Design.md) and the application record is [`.kovina/experience.json`](../../.kovina/experience.json).
 
 ## Metaphor
 
@@ -40,4 +40,4 @@ No accounts, telemetry, analytics, advertising, remote synthesis, samples or thi
 
 ## Recorded limitations and evidence
 
-Adoption level is **L0 — Recorded** in [`.kovina/experience.json`](../../.kovina/experience.json) with `level: null`; L1 (Accepted) and L2 (Exemplary) are not claimed until the founder grants them after the required tier 2–4 evidence. Compatible refinements, recorded exceptions, non-applicable requirements and pending owner checks are tabulated in [../Design.md](../Design.md#published-kovina-v130-alignment-design-and-experience-standards) and the candidate checklist in [../Integration-v0.3.0.md](../Integration-v0.3.0.md).
+Adoption level is **L0 — Recorded** in [`.kovina/experience.json`](../../.kovina/experience.json) with `level: null`; L1 (Accepted) and L2 (Exemplary) are not claimed until the founder grants them after the required tier 2–4 evidence. The founder accepted the v0.3.0 release on 2027-01-02; release approval does not raise this level. Compatible refinements, recorded exceptions, non-applicable requirements and pending owner checks are tabulated in [../Design.md](../Design.md#published-kovina-v130-alignment-design-and-experience-standards) and the candidate checklist in [../Integration-v0.3.0.md](../Integration-v0.3.0.md).

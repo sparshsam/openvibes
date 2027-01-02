@@ -1,9 +1,10 @@
 # Design — OpenVibes by Kovina
 
-**Status:** v0.3.0 integration candidate (2027-01-02). This document records the
-design system, the eight Kovina design disciplines, measured accessibility and
-quality checks, and the published Kovina v1.3.0 design and experience standards.
-It is not a release record; v0.2.0 remains the latest official release.
+**Status:** v0.3.0 release (2027-01-02). This document records the design system,
+the eight Kovina design disciplines, measured accessibility and quality checks,
+and the published Kovina v1.3.0 design and experience standards. It is not a
+release record; see [Release.md](Release.md) and [CHANGELOG.md](../CHANGELOG.md).
+v0.2.0 remains available as immutable history.
 
 OpenVibes applies the **published Kovina Standards v1.3.0** (released
 2027-01-02, superseding v1.2.0). The application-specific direction is
@@ -346,8 +347,8 @@ outline-offset: 3px; }` on every interactive element; no rule removes outlines
 - Budgets (`scripts/shell.mjs`): core shell ≤ 180,000 gzip bytes excluding
   `sw.js`, `social-preview.png` and on-demand optional assets (`/assets/scenes-*`
   world pack and `/licenses.txt`); optional world pack ≤ 30,000. Measured on
-  the integrated v0.3.0 candidate: core **172,637** bytes, optional world pack
-  **1,976** bytes, `/licenses.txt` 14,718 gzip bytes cached on demand. The
+  the v0.3.0 release: core **172,629** bytes, optional world pack **1,974**
+  bytes, `/licenses.txt` 14,718 gzip bytes cached on demand. The
   design contribution is the token sheet, safe-area/platform rules, motion
   rules and accessibility palettes.
 
@@ -375,9 +376,10 @@ Automated, Node-only verification (`npm run check`) runs
 Reproduce with `npm run check` and `npm audit` on the branch. No browser
 automation, screenshots, device testing or subjective listening was performed by
 this agent. Browser, physical-device and owner acceptance checks remain in
-[QA.md](QA.md), [QA-iOS-Playback.md](QA-iOS-Playback.md) and the v0.3.0 candidate
-checklist in [Integration-v0.3.0.md](Integration-v0.3.0.md) §11, and are pending
-the owner.
+[QA.md](QA.md), [QA-iOS-Playback.md](QA-iOS-Playback.md) and the v0.3.0 owner
+checklist in [Integration-v0.3.0.md](Integration-v0.3.0.md) §11; individual rows
+were not individually signed off (the owner accepted the candidate and release
+as a whole on 2027-01-02).
 
 ## Published Kovina v1.3.0 alignment (design and experience standards)
 
@@ -407,7 +409,10 @@ installed-pwa`, `standards_version: 1.3.0`, `level: null`, direction reference
 [`docs/experience/direction.md`](experience/direction.md),
 motion token stance, sound stance, criteria recorded `unavailable` with
 procedures, no approved exceptions). The founder grants L1/L2 after inspection
-(`EXP-G1`, `EXP-G2`); no level is raised by an agent. The prohibited-pattern
+(`EXP-G1`, `EXP-G2`); no level is raised by an agent. The founder accepted the
+v0.3.0 release on 2027-01-02; release approval does not grant L1/L2 and the
+record level remains null because tier 2–4 evidence was not individually
+recorded. The prohibited-pattern
 review (`EXP-X1`–`EXP-X24`) found none of the prohibited generic-design or
 experience patterns in the reviewed CSS and UI; automated tier-1 evidence is in
 `tests/design.test.ts`, and the remaining items are listed in the table below.
@@ -456,7 +461,7 @@ view).
 
 ## Integration notes
 
-The design handoff items were implemented on the merged v0.3.0 candidate:
+The design handoff items were implemented in v0.3.0:
 `index.html` declares `viewport-fit=cover`, `interactive-widget=resizes-content`
 and `color-scheme: dark light`; the shell
 applies `.theme-switching` for one paint at palette changes and hides install

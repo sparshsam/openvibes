@@ -1,4 +1,4 @@
-# Architecture (v0.3.0 candidate)
+# Architecture (v0.3.0)
 
 Read the [vision](Vision.md), [environment contract](Environment-Architecture.md), [audio design](Audio.md) and [rendering design](Procedural-Visuals.md). The historical architecture review is preserved at cd02c1b. The unchanged original candidate is at 62307dd.
 

@@ -121,9 +121,9 @@ OpenVibes is a fully installable PWA at **[vibes.kovina.org](https://vibes.kovin
 
 The Audio Session API (`playback` category) is declared while playing, and Media Session metadata/handlers are re-applied when playback starts/restarts and on visibility return. Sleep-timer expiry reconciles against wall-clock active time so an expired session never silently resumes after suspension.
 
-### Known limitations (v0.3.0 candidate; v0.2.0 accepted iOS limitations unchanged)
+### Known limitations (v0.3.0; v0.2.0 accepted iOS limitations unchanged)
 
-- **v0.3.0 is an unreleased candidate awaiting owner acceptance.** Browser, physical-device, safe-area, screen-reader and subjective listening acceptance remain owner QA; the Kovina v1.3.0 experience criteria are recorded `unavailable` until performed at the required tiers (adoption level L0 — Recorded, level null).
+- **Owner acceptance (2027-01-02):** the owner accepted the v0.3.0 candidate and authorized the official release. Individual browser, physical-device, safe-area, screen-reader and subjective listening checks remain owner QA; the Kovina v1.3.0 experience criteria are recorded `unavailable` (adoption level L0 — Recorded, level null).
 - **iOS previous/next mood controls** through system media controls do not work reliably (accepted for v0.2.0; investigation deferred — see [docs/Native-iOS.md](docs/Native-iOS.md) and [docs/QA-iOS-Playback.md](docs/QA-iOS-Playback.md)).
 - **Tapping the active media player on the iOS lock screen does not reopen OpenVibes** (accepted for v0.2.0; documented for future investigation).
 - The new catalog instruments and bass/percussion voices are layered into the existing nine legacy voices; the compact two-comb reverb is intentionally small to respect bundle budgets.
@@ -156,7 +156,7 @@ No runtime backend, database, API keys or environment variables. Build and verif
 
 - **Design system** — [docs/Design.md](docs/Design.md) records the experience direction, the eight Kovina design disciplines (Form, Motion, Material, Touch, Sound, Presence, Access, Performance), the design tokens in [src/tokens.css](src/tokens.css) and [src/style.css](src/style.css), measured contrast and automated checks.
 - **Navigation** — five destinations with icons and labels: centred top navigation on wide windows and a safe-area-aware fixed bottom navigation on phones and coarse-pointer tablets, with 44 px targets, visible focus, reduced-motion support and increased-contrast palettes. The platform-aware approach references OpenCalc (main `58a4b1b`, v0.1.2; OpenCalc has no bottom tab bar); OpenVibes adapts those capabilities to its own five-destination navigation.
-- **Standards basis** — published **Kovina Standards v1.3.0** (released 2027-01-02, superseding v1.2.0) are applied. OpenVibes records adoption level **L0 — Recorded** in [`.kovina/experience.json`](.kovina/experience.json) and [docs/Design.md](docs/Design.md): `installed-pwa`, standards version 1.3.0, level null pending founder inspection, all `EXP-A1`–`EXP-A22` criteria marked `unavailable` with procedures, recorded exceptions and the prohibited-pattern review. L1 (Accepted) and L2 (Exemplary) are not claimed.
+- **Standards basis** — published **Kovina Standards v1.3.0** (released 2027-01-02, superseding v1.2.0) are applied. OpenVibes records adoption level **L0 — Recorded** in [`.kovina/experience.json`](.kovina/experience.json) and [docs/Design.md](docs/Design.md): `installed-pwa`, standards version 1.3.0, level null (release approval does not raise the experience level), all `EXP-A1`–`EXP-A22` criteria marked `unavailable` with procedures, recorded exceptions and the prohibited-pattern review. L1 (Accepted) and L2 (Exemplary) are not claimed.
 
 ---
 
@@ -198,7 +198,7 @@ npm run preview -- --host 127.0.0.1 --strictPort # production build at http://12
 
 `scripts/build.sh`, `scripts/test.sh` and `scripts/lint.sh` wrap the same checks (`--help` supported). `scripts/generate-icons.js` regenerates every icon from the inline vector mark.
 
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Branch from `main` (or from `integration/v0.3.0` for v0.3.0 candidate work) using `{type}/{description}` (`feat/`, `fix/`, `docs/`, `chore/`), run `npm run check`, and open a pull request using the template. Keep changes local-first: no accounts, telemetry, remote synthesis or unnecessary dependencies. v0.2.0 is the latest official release; **v0.3.0 is an integration candidate awaiting owner acceptance** and not released, so candidate work stays on its integration branch until separate owner approval.
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Branch from `main` using `{type}/{description}` (`feat/`, `fix/`, `docs/`, `chore/`), run `npm run check`, and open a pull request using the template. Keep changes local-first: no accounts, telemetry, remote synthesis or unnecessary dependencies. v0.3.0 is the latest official release (2027-01-02); feature development is frozen under stable maintenance, so keep changes focused and tested.
 
 - **Issues:** https://github.com/sparshsam/openvibes/issues (bug report and feature request templates)
 - **Releases:** https://github.com/sparshsam/openvibes/releases
@@ -209,15 +209,15 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Co
 
 ## Version Journey
 
-| Release                            | Date     | Milestone                                                                                                                                                                                                                                                                                                                                                                |
-| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **v0.3.0** (candidate, unreleased) | Jan 2027 | **Awaiting owner acceptance** — long-form composition engine, expanded instrument/bass/percussion palette and reverb, mood identity layer, five curated journeys, design tokens and safe-area/navigation refinements, PWA/playback hardening, Kovina v1.3.0 L0 record; not tagged or deployed to production                                                              |
-| **v0.2.0**                         | Jan 2027 | **First official release** — 24 arrangements, eight procedural worlds, nine intentions, six tempo modes, 14 layers, seeded discovery, immersive/audio-only modes, v2 backups with v1 migration, playback adapter with Media Session/Audio Session integration, owner-confirmed iPhone background playback and system play/pause, PWA offline shell and apply-update flow |
-| v0.1.0                             | Dec 2026 | Initial implementation baseline — seeded modal synthesis, environmental layers, local mix library, offline shell (not separately released)                                                                                                                                                                                                                               |
+| Release    | Date     | Milestone                                                                                                                                                                                                                                                                                                                                                                |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **v0.3.0** | Jan 2027 | **Second official release** — long-form composition engine, expanded instrument/bass/percussion palette and reverb, mood identity layer, five curated journeys, design tokens and safe-area/navigation refinements, PWA/playback hardening, Kovina v1.3.0 L0 record; approved by the owner and published 2027-01-02                                                      |
+| **v0.2.0** | Jan 2027 | **First official release** — 24 arrangements, eight procedural worlds, nine intentions, six tempo modes, 14 layers, seeded discovery, immersive/audio-only modes, v2 backups with v1 migration, playback adapter with Media Session/Audio Session integration, owner-confirmed iPhone background playback and system play/pause, PWA offline shell and apply-update flow |
+| v0.1.0     | Dec 2026 | Initial implementation baseline — seeded modal synthesis, environmental layers, local mix library, offline shell (not separately released)                                                                                                                                                                                                                               |
 
 [Full changelog →](CHANGELOG.md)
 
-**v0.3.0 is an integration candidate awaiting owner acceptance** on `integration/v0.3.0` — not released, not tagged and not deployed to production. Production remains the v0.2.0 release line until the owner approves a separate release.
+**v0.3.0 was officially released on 2027-01-02** (tag `v0.3.0`, https://vibes.kovina.org/) after owner acceptance of the integrated candidate. v0.2.0 remains available as immutable history. Feature development is frozen under stable maintenance.
 
 ---
 

@@ -446,13 +446,19 @@ test("AGENTS.md and CLAUDE.md are byte-identical and link the design record", ()
       text.includes("docs/Design.md"),
       `${name} lacks docs/Design.md link`,
     );
-  for (const phrase of ["v0.3.0", "1.3.0", "published", "L0"])
+  for (const phrase of [
+    "v0.3.0",
+    "1.3.0",
+    "published",
+    "L0",
+    "2027-01-02",
+    "Official release",
+  ])
     assert.ok(agents.includes(phrase), `AGENTS.md lacks: ${phrase}`);
-  assert.ok(
-    readme.includes("not released"),
-    "README must say v0.3.0 is not released",
-  );
-  assert.ok(contributing.includes("not released"));
+  for (const phrase of ["v0.3.0", "officially released", "2027-01-02"])
+    assert.ok(readme.includes(phrase), `README lacks: ${phrase}`);
+  for (const phrase of ["v0.3.0", "latest official release"])
+    assert.ok(contributing.includes(phrase), `CONTRIBUTING lacks: ${phrase}`);
   const record = JSON.parse(read(".kovina/experience.json"));
   assert.equal(record.schema, "kovina.experience/1");
   assert.equal(record.archetype, "installed-pwa");

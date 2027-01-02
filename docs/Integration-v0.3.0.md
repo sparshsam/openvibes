@@ -1,6 +1,6 @@
 # OpenVibes v0.3.0 — Integration Coordination
 
-**Status:** Integration complete — v0.3.0 candidate awaiting owner acceptance (2027-01-02). Coordination baseline published earlier the same day.
+**Status:** Released — v0.3.0 official release (2027-01-02). The owner accepted the integrated candidate and authorized the official release; the candidate was merged into `main` via the protected PR workflow, tagged `v0.3.0`, deployed to production and archived in the v0.3.0 recovery package. Coordination baseline published earlier the same day.
 **Integration and release lead:** Agent 6. Only Agent 6 reviews, merges, integrates, pushes the candidate and coordinates a release.
 **Integration branch:** `integration/v0.3.0`.
 **Coordination baseline commit:** the commit that adds this document and [Contracts-v0.3.0.md](Contracts-v0.3.0.md); its parent is `75171aaee39a1dbf31c81825e1b4182f7bb972cd` (`origin/main` at publication).
@@ -226,7 +226,7 @@ Candidate release (after separate owner approval only) follows the procedure in 
   - Wired mood identity and journeys into the UI (`src/main.tsx`): Explore identity search/related moods/personality, five journeys with start/restart, Listen journey progress with End journey, rendered-time advancement via `elapsedDelta`/`journeyPosition`, cancellation on manual mood selection/import/erase, session-only state; new journey/related styles in `src/experience.css` using existing tokens; removed duplicated safe-area rules that Agent 1's `style.css` now owns (updated `tests/pwa.test.ts` accordingly).
   - Grounded `src/identity.ts` rhythm text in the live v0.3.0 palette (`paletteAt`), replacing the pre-merge "no percussion" claim for the seven rhythmic moods; updated `tests/moods.test.ts` and regenerated the 24 Rhythm lines in `docs/Moods.md`; refreshed the comparison audit numbers for live data (min 0.197 `energize / playful`, `melancholy / solitary` 0.226).
   - Updated Mixer/Customize hints for the merged DSP mapping (Space echo+reverb; Energy pad/bass/percussion weight; Complexity weighting) and added the live palette summary.
-  - **Bundle budget decision:** the combined branches reached 182,036 gzip bytes before identity/journeys wiring and ~186,768 with wiring, over the 180,000 ceiling. Rather than weaken features or raise the limit, `/licenses.txt` (46 KB GPL/third-party notices, 14.7 KB gzip) was reclassified as an on-demand optional cache asset alongside the procedural world pack: cached when first opened (text/plain), not precached at install and not prewarmed by keep-scenes (which covers the world pack only). Shell budget now measures application code; measured core **172,637 / 180,000**, optional world pack **1,976 / 30,000**, legal notices cached on demand. Recorded in README, CHANGELOG, AGENTS/CLAUDE, docs/Design.md, docs/DATA.md, docs/Architecture.md, docs/Development.md and tests (`scripts/verify.mjs`, `tests/pwa.test.ts`).
+  - **Bundle budget decision:** the combined branches reached 182,036 gzip bytes before identity/journeys wiring and ~186,768 with wiring, over the 180,000 ceiling. Rather than weaken features or raise the limit, `/licenses.txt` (46 KB GPL/third-party notices, 14.7 KB gzip) was reclassified as an on-demand optional cache asset alongside the procedural world pack: cached when first opened (text/plain), not precached at install and not prewarmed by keep-scenes (which covers the world pack only). Shell budget now measures application code; measured release build core **172,629 / 180,000**, optional world pack **1,974 / 30,000**, legal notices cached on demand, worklet 13,437 gzip bytes. Recorded in README, CHANGELOG, AGENTS/CLAUDE, docs/Design.md, docs/DATA.md, docs/Architecture.md, docs/Development.md and tests (`scripts/verify.mjs`, `tests/pwa.test.ts`).
   - **Standards reconciliation:** Kovina v1.3.0 published during the work; added `.kovina/experience.json`, updated Design/AGENTS/CLAUDE/README/CONTRIBUTING/tokens.css/tests to the published standard (section 9).
   - Candidate version `0.3.0` in `package.json`, lockfile and Settings ("v0.3.0 candidate"); added `tests/integration.test.ts` (4 cross-module tests) and `scripts/audit-v0.3.0.ts` (musical/DSP audit, PASS; results in `docs/QA-Evidence.md`).
   - Documentation pass: CHANGELOG candidate entry and stale v0.2.0 "MIT license retained" correction, README, AGENTS/CLAUDE, Architecture, Audio/Composition/Moods/Design, DATA, Development, Deployment, QA, QA-Evidence, Roadmap, Release and this record.
@@ -236,7 +236,7 @@ Candidate release (after separate owner approval only) follows the procedure in 
 
 ## 8. Blockers, risks and constraints
 
-- **Bundle budget (resolved at integration):** core shell 172,637 / 180,000 gzip bytes after `/licenses.txt` was moved to on-demand optional caching; optional world pack 1,976 / 30,000. No new dependencies; no agent changed budgets.
+- **Bundle budget (resolved at integration):** core shell 172,629 / 180,000 gzip bytes after `/licenses.txt` was moved to on-demand optional caching; optional world pack 1,974 / 30,000. No new dependencies; no agent changed budgets.
 - **Node version:** local Node 26.3.0; CI and Vercel use Node 24. Report any version-sensitive behavior.
 - **Production drift:** production serves `main@75171aa` (v0.2.0 plus merged licensing/README maintenance commits), not the exact tag build. Recorded; not changed by v0.3.0 work.
 - **Stale CHANGELOG line:** "MIT license retained" corrected in the v0.3.0 documentation pass without rewriting the rest of history.
@@ -270,11 +270,13 @@ Not to be performed during this phase. After the owner explicitly approves relea
 4. Verify production at `https://vibes.kovina.org/` (HTTP/headers, manifest, worklet, SW version, immutable assets, offline aliases) and reconfirm branch protection (`verify` strict, `enforce_admins`, no force push/deletion, no required review count).
 5. Clean up merged feature branches/worktrees after integration; retain baseline and release history. Record owner acceptance in `docs/QA.md`/`docs/Release.md` only for tests actually performed by the owner.
 
-## 11. Owner acceptance checklist (candidate preview)
+## 11. Owner acceptance record and checklist
 
-**Candidate preview (2027-01-02):** stable branch alias **<https://openvibes-git-integration-v030-sparsh-sams-projects.vercel.app>** (SSO-protected via Vercel Authentication — sign in with the owner Vercel account; deployment-specific URL from the latest push is listed by `vercel ls openvibes`). The branch alias always serves the latest `integration/v0.3.0` commit; the integrated candidate is `e01f310` (merges of PRs #6–#10 plus integration commits) and its documentation follow-up. `main`, tag `v0.2.0`, production and branch protection are untouched.
+**Owner response (2027-01-02):** the owner **accepted the integrated v0.3.0 candidate and authorized its official release**. The individual checklist rows below were not individually recorded as signed off and are not marked passed; the two accepted v0.2.0 iOS limitations remain and Kovina experience adoption stays L0 — Recorded (level null).
 
-Owner, please verify in your browser/devices:
+**Candidate preview record (2027-01-02):** stable branch alias <https://openvibes-git-integration-v030-sparsh-sams-projects.vercel.app> (SSO-protected), serving the latest `integration/v0.3.0` commit; the integrated candidate was `e01f310` plus its documentation follow-up. `main`, tag `v0.2.0`, production and branch protection were untouched during candidate preparation; the release was then merged through the protected PR workflow and deployed from `main`.
+
+Checklist used for acceptance:
 
 - [ ] Preview loads (Vercel Authentication as owner); no console errors; app starts silent on Calm at 32% volume; Settings shows "v0.3.0 candidate".
 - [ ] Listen: existing 24 moods play; pause/stop/timer/volume unchanged; **iPhone background playback and lock-screen play/pause still work**; Media Session metadata and artwork correct; foreground sleep-timer expiry shows "Sleep timer finished."

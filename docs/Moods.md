@@ -1,6 +1,6 @@
 # Mood Identity, Journeys and Arrangement Audit (v0.3.0)
 
-**Status:** v0.3.0 candidate documentation for Agent 4 deliverables. No production deployment, merge or release is implied; the product owner performs all browser, device and listening acceptance.
+**Status:** v0.3.0 release documentation for the Agent 4 deliverables (released 2027-01-02). The product owner performs all browser, device and listening acceptance; individual rows are not individually signed off.
 **Modules:** `src/identity.ts`, `src/journeys.ts`, `src/compare.ts` (all new, pure and Node-testable).
 **Tests:** `tests/moods.test.ts`.
 **Measurement baseline:** mood/plan data at the coordination baseline commit `3ddfbd8` (parent `75171aa`), Node `v26.3.0`. Comparison numbers are recomputed from live data by `src/compare.ts`; no numbers are hard-coded into runtime code.
@@ -563,7 +563,7 @@ import { elapsedDelta } from "./experience";
 - **Progress and auto-advance:** feed rendered audio elapsed minutes from `Player` observations (for example `summary.time` / 60 or rendered seconds / 60) into `journeyPosition(journey, elapsedMinutes)`. Use `mood` / `moodIndex` at segment boundaries to change mood (at `elapsed === endMinute` the position already points at the next segment), `progress` for overall progress, `segmentProgress` for the current segment, `remainingMinutes`, and `finished` for the graceful end state. Pauses do not change rendered elapsed time, so segments never advance while paused; wall-clock `Date` is neither needed nor permitted.
 - **Accessibility and modes:** all new controls keep accessible names, keyboard operation, 44 px targets, reduced-motion safety, audio-only/static modes and existing hints. No new timers run when idle; journey updates piggyback on existing player observations.
 - **Persistence/PWA:** no `State`/`Mix` changes, no new `localStorage` keys, no service-worker or headers changes. The modules are pure, offline-cacheable core assets. If bundle headroom is tight at integration, Agent 5/6 may dynamically import the journeys view helpers; `identity.ts` is needed for Explore search and related moods. `compare.ts` is test/docs tooling and should not be imported by the UI.
-- **Bundle note:** measured on the branch with esbuild minification (imports external): `identity.ts` ≈ 3.4 KB gzip, `journeys.ts` ≈ 1.3 KB gzip when wired; `compare.ts` is not bundled. No new dependencies. At integration both modules were wired statically; `/licenses.txt` was moved to on-demand optional caching so the core shell remains within its 180,000 gzip budget (final candidate core 172,637 bytes; see `docs/Integration-v0.3.0.md` §7A).
+- **Bundle note:** measured on the branch with esbuild minification (imports external): `identity.ts` ≈ 3.4 KB gzip, `journeys.ts` ≈ 1.3 KB gzip when wired; `compare.ts` is not bundled. No new dependencies. At integration both modules were wired statically; `/licenses.txt` was moved to on-demand optional caching so the core shell remains within its 180,000 gzip budget (v0.3.0 release core 172,629 bytes; see `docs/Integration-v0.3.0.md` §7A).
 
 ## 8. Verification and reproduction
 

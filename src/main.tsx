@@ -1069,7 +1069,7 @@ function App() {
                 )}
                 <h2>OpenVibes by Kovina</h2>
                 <p>
-                  v0.3.0 candidate ·{" "}
+                  v0.3.0 ·{" "}
                   <a href="/licenses.txt" target="_blank" rel="noopener">
                     GPL-3.0-only and third-party licenses
                   </a>

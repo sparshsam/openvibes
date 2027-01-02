@@ -17,9 +17,9 @@ npm run preview -- --host 127.0.0.1 --strictPort
 
 Visit http://127.0.0.1:4173/. Production enables offline registration. Preview does not emulate Cloudflare response headers. For phone tests use an owner-controlled HTTPS origin. Stop either server with Ctrl+C.
 
-npm test runs the Node test suite (111 tests on the v0.3.0 candidate; the long-duration composition and DSP suites make a full run take roughly 3–4 minutes). npm run check checks Prettier, Oxlint, tests, strict TypeScript, Vite, generated offline inventory, budget and built processor lifecycle. npx prettier --write . formats sources. Review git diff --check and git status. CI runs the same checks with read-only access. No browsers in automation.
+npm test runs the Node test suite (111 tests on v0.3.0; the long-duration composition and DSP suites make a full run take roughly 3–4 minutes). npm run check checks Prettier, Oxlint, tests, strict TypeScript, Vite, generated offline inventory, budget and built processor lifecycle. npx prettier --write . formats sources. Review git diff --check and git status. CI runs the same checks with read-only access. No browsers in automation.
 
-For the v0.3.0 candidate, run the non-browser musical/DSP audit with:
+For the v0.3.0 release, run the non-browser musical/DSP audit with:
 
 ```sh
 node --experimental-strip-types scripts/audit-v0.3.0.ts
@@ -29,7 +29,7 @@ It analyses all 24 moods (15-minute production-cadence traces, 6 s renders at 24
 
 ## Development preview
 
-GitHub is the normal source of deployments: branches and pull requests create preview deployments in the linked Vercel project, and a merge to `main` deploys production automatically after CI/PR checks (see docs/Deployment.md). Official v0.2.0 was released from tag `v0.2.0` on 2027-01-01. v0.3.0 is an unreleased integration candidate on `integration/v0.3.0` (2027-01-02) awaiting owner acceptance; pushing `integration/v0.3.0` creates an SSO-protected preview from the existing project without touching `main` or production. Verification commands: `npm ci`, `npm run check`, `npm audit`; CI runs the same on Node 24.
+GitHub is the normal source of deployments: branches and pull requests create preview deployments in the linked Vercel project, and a merge to `main` deploys production automatically after CI/PR checks (see docs/Deployment.md). Official v0.2.0 was released from tag `v0.2.0` on 2027-01-01; **v0.3.0 was officially released on 2027-01-02** from tag `v0.3.0` on `main` and is served at https://vibes.kovina.org/. Branches and pull requests create SSO-protected previews from the existing project; only merged `main` commits deploy production. Verification commands: `npm ci`, `npm run check`, `npm audit`; CI runs the same on Node 24.
 
 Use the owner’s openvibes project on the Vercel Hobby team. Build with Node 24 using vercel.json and publish only dist. No secrets, server functions or databases. Prefer feature branch previews, never promote or change DNS. Push feature branches/PRs for previews; only merged `main` commits deploy production (v0.2.0 release flow). Verify authenticated GET responses for root, worklet, entry script, styles, manifest, sw.js and optional scenes. Inspect CSP, no-cache worker and immutable hashed assets. Recheck permissions and remove temporary access when acceptance ends.
 

@@ -2,9 +2,9 @@
 
 All notable changes to OpenVibes are recorded here. The format follows the Kovina Documentation Standard.
 
-## [0.3.0] — candidate, unreleased (2027-01-02)
+## [0.3.0] — 2027-01-02
 
-Integration candidate on branch `integration/v0.3.0`, awaiting owner acceptance. Not tagged, not published as a GitHub release and not deployed to production; `main`, tag `v0.2.0`, branch protection and production remain untouched.
+Second official release. Approved by the product owner on 2027-01-02 after accepting the integrated candidate and authorizing the official release; published at https://vibes.kovina.org/ (annotated tag `v0.3.0` on `main`, GitHub release notes and verified assets attached). v0.2.0 remains unchanged as immutable history.
 
 ### Added
 
@@ -21,9 +21,9 @@ Integration candidate on branch `integration/v0.3.0`, awaiting owner acceptance.
 ### Changed
 
 - Mixer mapping: Space now adds echo and reverb; Energy also scales pad, bass and percussion weight; Complexity also weights pad and percussion; Mixer and Customize hints updated to match the merged engine, and the palette summary lists the active color, pad, bass and percussion voices.
-- `/licenses.txt` (46 KB of GPL and third-party notices) moved from the precached core shell to on-demand optional caching — cached when first opened (not prewarmed by keep-scenes) — so the core shell budget measures application code. Core shell 172,637 / 180,000 gzip bytes; optional world pack 1,976 / 30,000.
-- Candidate version `0.3.0` in `package.json`, lockfile and Settings (labelled "candidate"); Node test suite grew from 53 to 111 tests.
-- README, CONTRIBUTING, AGENTS/CLAUDE, Architecture, Audio, Composition, Moods, Design, Development, Deployment, QA, QA-Evidence, Roadmap and Release documentation updated for the candidate.
+- `/licenses.txt` (46 KB of GPL and third-party notices) moved from the precached core shell to on-demand optional caching — cached when first opened (not prewarmed by keep-scenes) — so the core shell budget measures application code. Core shell 172,629 / 180,000 gzip bytes; optional world pack 1,974 / 30,000; `/licenses.txt` 14,718 gzip bytes cached on demand.
+- Version `0.3.0` in `package.json`, lockfile and Settings; Node test suite grew from 53 to 111 tests.
+- README, CONTRIBUTING, AGENTS/CLAUDE, Architecture, Audio, Composition, Moods, Design, Development, Deployment, QA, QA-Evidence, Roadmap and Release documentation updated for the release.
 
 ### Fixed
 
@@ -35,10 +35,10 @@ Integration candidate on branch `integration/v0.3.0`, awaiting owner acceptance.
 - Applying an update while playing or with a dialog open asks for confirmation before reloading.
 - Stale "MIT license retained" wording in the v0.2.0 changelog bullet corrected.
 
-### Known limitations (candidate)
+### Known limitations
 
-- The two accepted v0.2.0 iOS limitations remain: system previous/next mood controls are unreliable and tapping the active lock-screen media player does not reopen OpenVibes. Owner-confirmed iPhone background playback and system play/pause are preserved in code and tests; physical re-verification on the candidate is owner QA.
-- Owner browser, touch, screen-reader, safe-area, zoom, battery and subjective listening acceptance is pending; Kovina v1.3.0 criteria remain `unavailable` and the record level is null.
+- The two accepted v0.2.0 iOS limitations remain: system previous/next mood controls are unreliable and tapping the active lock-screen media player does not reopen OpenVibes. Owner-confirmed iPhone background playback and system play/pause are preserved in code and tests; physical re-verification of the release remains owner QA.
+- Individual owner QA rows in `docs/QA.md`, `docs/QA-iOS-Playback.md` and `docs/Integration-v0.3.0.md` §11 were not individually signed off; Kovina v1.3.0 experience criteria remain `unavailable` and the record level is null (L0 — Recorded).
 - The new catalog instruments and bass/percussion voices are layered into the nine legacy voices; the reverb is deliberately compact; sustained tests cover 45 s–2 h simulated runs, not overnight device sessions.
 - English-only UI, no cloud sync/accounts, no URL routing; deterministic audio varies with clock, edits and device.
 

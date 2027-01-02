@@ -130,5 +130,5 @@
     "result": "no prohibited pattern found in reviewed CSS/UI",
     "evidence": "docs/Design.md#published-kovina-v130-alignment-design-and-experience-standards; tests/design.test.ts"
   },
-  "notes": "Level null: L0 Recorded pending founder inspection; L1/L2 not claimed. Criteria are unavailable until performed at or above the required verification tier; owner acceptance is pending."
+  "notes": "Level null: L0 Recorded; criteria remain unavailable until performed at or above the required verification tier. The founder accepted the v0.3.0 candidate and authorized the official release on 2027-01-02; release approval does not grant L1/L2 or substitute for tier 2-4 evidence. L1/L2 not claimed."
 }

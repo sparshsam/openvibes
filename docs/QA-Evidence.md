@@ -169,11 +169,11 @@ EXIT:0
 
 Four Node tests cover merged composition/palette/engine rendering bounds for all 24 moods, subdued-mood identity/trace variation, audible bass/percussion/Space-reverb/Energy mapping (including temporarily disabling palette bass/percussion), and journey/identity/mixer-hint/shell wiring against frozen data (single storage key, no second browser storage mechanism, no browser-automation dependency).
 
-### Final candidate pipeline
+### Final release verification (v0.3.0, 2027-01-02)
 
 - `npm run check` (Node v26.3.0, npm 11.19.0): **exit 0** — Prettier clean; Oxlint `--deny-warnings` clean; **111/111 Node tests pass**; strict TypeScript; Vite production build; `scripts/verify.mjs` built worklet lifecycle, offline inventory, service-worker simulation and header/manifest checks pass.
-- `npm audit`: **0 vulnerabilities**. No new dependencies (only the candidate version bump in `package.json`/lockfile).
-- Bundle (`scripts/shell.mjs`): core shell **172,637 / 180,000** gzip bytes (excluding `sw.js`, `social-preview.png` and on-demand optional assets); optional world pack **1,976 / 30,000**; `/licenses.txt` 14,718 gzip bytes cached on demand; worklet 13,363 gzip bytes; service worker version `openvibes-v0.3.0-31a44cb6c7617d27`.
+- `npm audit`: **0 vulnerabilities**. No new dependencies (only the version bump 0.2.0 → 0.3.0 in `package.json`/lockfile).
+- Bundle (`scripts/shell.mjs`): core shell **172,629 / 180,000** gzip bytes (excluding `sw.js`, `social-preview.png` and on-demand optional assets); optional world pack **1,974 / 30,000**; `/licenses.txt` 14,718 gzip bytes cached on demand; worklet 13,437 gzip bytes (32,190 raw); service worker version `openvibes-v0.3.0-66b743f987d0ce92`.
 - `node --experimental-strip-types scripts/audit-v0.3.0.ts`: **PASS** (table above).
 - Trusted/reviewer checks: `diff AGENTS.md CLAUDE.md` identical; `.kovina/experience.json` matches `tests/design.test.ts`; integration diff contains no frozen-file edits (`data.ts`, `environment.ts`, `random.ts`, `session.ts`, `playback.ts`, frozen tests unchanged); saved v0/v1/v2 backups decode identically to the baseline.
-- Not performed: browser automation, screenshots, manual browser interaction, computer-use tools, physical-device tests and subjective listening — owner acceptance remains pending (checklist in `docs/Integration-v0.3.0.md` §11). Production, `main`, tag `v0.2.0` and branch protection were verified unchanged during candidate preparation.
+- Not performed: browser automation, screenshots, manual browser interaction, computer-use tools, physical-device tests and subjective listening — owner acceptance of the release was recorded separately on 2027-01-02 (docs/QA.md, docs/Release.md); individual checklist rows are not marked passed. Production verification after deployment is recorded in the GitHub release notes and recovery manifest. `v0.2.0` tag/release and branch protection were preserved unchanged throughout.
